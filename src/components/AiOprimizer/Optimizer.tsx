@@ -1726,7 +1726,7 @@ function App() {
             const hasPublications = saveResumeData.publications &&
                 saveResumeData.publications.length > 0 &&
                 saveResumeData.publications.some(pub => pub.details && pub.details.trim() !== "");
-            const finalShowPublications = versionV === 2 ? (hasPublications || saveChecks.showPublications) : saveChecks.showPublications;
+            const finalShowPublications = (versionV === 2 || versionV === 3) ? (hasPublications || saveChecks.showPublications) : saveChecks.showPublications;
             // Certifications carry no "details" field — a row counts as real once
             // it has a title or an issuer. Date stays optional and is never used
             // to decide whether the section shows.
@@ -1941,6 +1941,41 @@ function App() {
     };
 
     /**
+     * Convert the open resume to the 3-PAGE template (V = 3).
+     *
+     * Same flow as handleV2Resume: creates a COPY at V=3 and leaves the original
+     * untouched. The 3-page template uses the medical layout but its PDF must be
+     * exactly 3 pages (see utils/medicalPdfPageRule.ts).
+     */
+    const handleV3Resume = async () => {
+        try {
+            const apiUrl =
+                import.meta.env.VITE_API_URL || "https://resume-maker-backend-lf5z.onrender.com";
+            const res = await fetch(`${apiUrl}/api/save-v3-resume`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id: resume_id || lastSelectedResumeId, version: 3 }),
+            });
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                alert(body?.message || "Error converting to 3-page resume. Please try again.");
+                return;
+            }
+            markCopied(3);
+            alert(
+                body?.alreadyCopied
+                    ? "A 3-Page copy of this resume already exists. Open the 3-Page resume list to see it."
+                    : body?.noop
+                        ? "This resume is already a 3-Page resume, so nothing was copied."
+                        : "3-Page resume created. Open the 3-Page resume list to see it. The original is unchanged."
+            );
+        } catch (error) {
+            alert("Error converting to 3-page resume. Please try again.");
+            console.error("Error converting to 3-page resume:", error);
+        }
+    };
+
+    /**
      * Convert the open resume back to the NORMAL template (V = 0).
      *
      * Counterpart to handleV2Resume. Creates a COPY: the medical original is
@@ -2056,7 +2091,7 @@ function App() {
 
     const [showNewResumeModal, setShowNewResumeModal] = useState(false);
 
-    const handleNewResume = (type: "normal" | "medical") => {
+    const handleNewResume = (type: "normal" | "medical" | "threePage") => {
         setShowNewResumeModal(false);
         localStorage.removeItem("resume-storage");
         localStorage.removeItem("version-storage");
@@ -2064,7 +2099,7 @@ function App() {
         clearLastSelectedResume();
         setLoadedName(null);
         setResumeId("");
-        setVersion(type === "medical" ? 2 : 0);
+        setVersion(type === "medical" ? 2 : type === "threePage" ? 3 : 0);
     };
 
     const getOptimizationChanges = (
@@ -2793,6 +2828,15 @@ function App() {
                                             >
                                                 Medical resumes
                                             </button>
+                                            <button
+                                                onClick={() => {
+                                                    setModalVersion(3);
+                                                    setShowModal(true);
+                                                }}
+                                                className="px-4 py-2 rounded-md text-sm font-medium transition-colors bg-orange-600 text-white hover:bg-orange-700"
+                                            >
+                                                3-Page resumes
+                                            </button>
                                         </>
                                     )}
 
@@ -3060,7 +3104,7 @@ function App() {
                                                 showToggle: true,
                                             },
                                             // Medical template only — plain text, never AI-optimized
-                                            ...(versionV === 2 ? [{
+                                            ...((versionV === 2 || versionV === 3) ? [{
                                                 id: "therapeuticAreas",
                                                 title: sectionTitles?.therapeuticAreas || "Therapeutic Areas",
                                                 component: showTherapeuticAreas ? (
@@ -3172,7 +3216,7 @@ function App() {
 
                                     {/* Template conversions */}
                                     <div className="flex flex-col gap-2 mt-2">
-                                        {versionV === 0 && (
+                                        {(versionV === 0 || versionV === 3) && (
                                             <button
                                                 onClick={handleV2Resume}
                                                 disabled={hasCopyAt(2)}
@@ -3186,7 +3230,21 @@ function App() {
                                                 {hasCopyAt(2) && <span className="text-xs font-normal">(created)</span>}
                                             </button>
                                         )}
-                                        {versionV === 2 && (
+                                        {(versionV === 0 || versionV === 2) && (
+                                            <button
+                                                onClick={handleV3Resume}
+                                                disabled={hasCopyAt(3)}
+                                                title={hasCopyAt(3) ? "A 3-Page copy has already been created" : "Create a 3-Page copy of this resume"}
+                                                className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-md transition-colors font-medium ${
+                                                    hasCopyAt(3) ? "bg-gray-200 text-gray-400 cursor-not-allowed" : "bg-purple-600 text-white hover:bg-purple-700"
+                                                }`}
+                                            >
+                                                <LucideSaveAll size={18} />
+                                                Convert to 3-Page Resume
+                                                {hasCopyAt(3) && <span className="text-xs font-normal">(created)</span>}
+                                            </button>
+                                        )}
+                                        {(versionV === 2 || versionV === 3) && (
                                             <button
                                                 onClick={handleV0Resume}
                                                 disabled={hasCopyAt(0)}
@@ -3318,7 +3376,7 @@ function App() {
                                                 ? "Resume Preview (Admin View)"
                                                 : "Live Resume Preview"}
                                         </h2>
-                                        {versionV === 2 && (
+                                        {(versionV === 2 || versionV === 3) && (
                                             <button
                                                 onClick={handlePrint}
                                                 // style={{ display: "none" }}
@@ -3368,8 +3426,9 @@ function App() {
                                         />
                                     ) : null}
 
-                                    {versionV === 2 ? (
+                                    {(versionV === 2 || versionV === 3) ? (
                                         <ResumePreviewMedical
+ requiredPages={versionV === 3 ? 3 : 2}
                                             data={resumeData}
                                             showLeadership={showLeadership}
                                             showProjects={showProjects}
@@ -3545,7 +3604,7 @@ function App() {
                                                                 showToggle: true,
                                                             },
                                                             // Medical template only — plain text, never AI-optimized
-                                                            ...(versionV === 2 ? [{
+                                                            ...((versionV === 2 || versionV === 3) ? [{
                                                                 id: "therapeuticAreas",
                                                                 title: sectionTitles?.therapeuticAreas || "Therapeutic Areas",
                                                                 component: showTherapeuticAreas ? (
@@ -3628,7 +3687,7 @@ function App() {
                                                 <h2 className="text-lg font-semibold text-gray-800">
                                                     Optimized Resume Preview
                                                 </h2>
-                                                {versionV === 2 && (
+                                                {(versionV === 2 || versionV === 3) && (
                                                     <button
                                                         onClick={handlePrint}
                                                         // style={{ display: "none" }}
@@ -3690,8 +3749,9 @@ function App() {
                                                         />
                                                     )}
 
-                                                    {versionV === 2 && (
+                                                    {(versionV === 2 || versionV === 3) && (
                                                         <ResumePreviewMedical
+ requiredPages={versionV === 3 ? 3 : 2}
                                                             data={optimizedData}
                                                             showLeadership={
                                                                 showLeadership
@@ -3783,8 +3843,9 @@ function App() {
                                             sectionTitles={sectionTitles}
                                             />
                                         ) : null}
-                                        {versionV == 2 ? (
+                                        {(versionV == 2 || versionV == 3) ? (
                                             <ResumePreviewMedical
+ requiredPages={versionV === 3 ? 3 : 2}
                                                 data={resumeData}
                                                 showLeadership={showLeadership}
                                                 showProjects={showProjects}
@@ -3830,8 +3891,9 @@ function App() {
                                             sectionTitles={sectionTitles}
                                             />
                                         ) : null}
-                                        {versionV == 2 ? (
+                                        {(versionV == 2 || versionV == 3) ? (
                                             <ResumePreviewMedical
+ requiredPages={versionV === 3 ? 3 : 2}
                                                 data={resumeData}
                                                 showLeadership={showLeadership}
                                                 showProjects={showProjects}
@@ -3904,8 +3966,9 @@ function App() {
                                 />
                             ) : null}
 
-                            {versionV === 2 ? (
+                            {(versionV === 2 || versionV === 3) ? (
                                 <ResumePreviewMedical
+ requiredPages={versionV === 3 ? 3 : 2}
                                     data={optimizedData}
                                     showLeadership={showLeadership}
                                     showProjects={showProjects}
@@ -3952,8 +4015,9 @@ function App() {
                                 />
                             ) : null}
 
-                            {versionV === 2 ? (
+                            {(versionV === 2 || versionV === 3) ? (
                                 <ResumePreviewMedical
+ requiredPages={versionV === 3 ? 3 : 2}
                                     data={resumeData}
                                     showLeadership={showLeadership}
                                     showProjects={showProjects}
@@ -4073,6 +4137,12 @@ function App() {
                                 className="w-full px-4 py-4 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold text-lg"
                             >
                                 Medical Resume
+                            </button>
+                            <button
+                                onClick={() => handleNewResume("threePage")}
+                                className="w-full px-4 py-4 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-semibold text-lg"
+                            >
+                                3-Page Resume
                             </button>
                             <button
                                 onClick={() => setShowNewResumeModal(false)}

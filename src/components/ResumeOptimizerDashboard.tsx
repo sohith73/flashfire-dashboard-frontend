@@ -1162,7 +1162,7 @@ export default function ResumeOptimizerDashboard() {
                                                     isEnabled: true,
                                                     showToggle: false,
                                                 },
-                                                ...(versionV == 2 ? [{
+                                                ...((versionV == 2 || versionV == 3) ? [{
                                                     id: "publications",
                                                     title: "Publications",
                                                     component: (resumeData as any).publications ? (
@@ -1176,7 +1176,7 @@ export default function ResumeOptimizerDashboard() {
                                                     showToggle: true,
                                                 }] : []),
                                             ];
-                                            const order = sectionOrder.filter((id) => id !== "personalInfo" && (versionV === 2 || id !== "publications"));
+                                            const order = sectionOrder.filter((id) => id !== "personalInfo" && ((versionV === 2 || versionV === 3) || id !== "publications"));
                                             const ordered = order
                                                 .map((id) => definitions.find((d) => d.id === id))
                                                 .filter(Boolean) as any[];
@@ -1319,8 +1319,8 @@ export default function ResumeOptimizerDashboard() {
                                             />
                                         ) : null}
 
-                                        {versionV === 2 ? (
-                                            <ResumePreviewMedical
+                                        {(versionV === 2 || versionV === 3) ? (
+                                            <ResumePreviewMedical requiredPages={versionV === 3 ? 3 : 2}
                                                 data={resumeData}
                                                 showLeadership={showLeadership}
                                                 showProjects={showProjects}
@@ -1442,7 +1442,7 @@ export default function ResumeOptimizerDashboard() {
                                                                     isEnabled: true,
                                                                     showToggle: false,
                                                                 },
-                                                                ...(versionV == 2 ? [{
+                                                                ...((versionV == 2 || versionV == 3) ? [{
                                                                     id: "publications",
                                                                     title: "Publications",
                                                                     component: (optimizedData as any).publications ? (
@@ -1456,7 +1456,7 @@ export default function ResumeOptimizerDashboard() {
                                                                     showToggle: true,
                                                                 }] : []),
                                                             ];
-                                                            const order = sectionOrder.filter((id) => id !== "personalInfo" && (versionV === 2 || id !== "publications"));
+                                                            const order = sectionOrder.filter((id) => id !== "personalInfo" && ((versionV === 2 || versionV === 3) || id !== "publications"));
                                                             const ordered = order
                                                                 .map((id) => definitions.find((d) => d.id === id))
                                                                 .filter(Boolean) as any[];
@@ -1517,8 +1517,8 @@ export default function ResumeOptimizerDashboard() {
                                                             />
                                                         )}
 
-                                                        {versionV === 2 && (
-                                                            <ResumePreviewMedical
+                                                        {(versionV === 2 || versionV === 3) && (
+                                                            <ResumePreviewMedical requiredPages={versionV === 3 ? 3 : 2}
                                                                 data={optimizedData}
                                                                 showLeadership={showLeadership}
                                                                 showProjects={showProjects}
