@@ -541,6 +541,8 @@ function App() {
         setShowPublications,
         showCertifications,
         setShowCertifications,
+        showSkills,
+        setShowSkills,
         showTherapeuticAreas,
         setShowTherapeuticAreas,
         sectionOrder,
@@ -741,6 +743,8 @@ function App() {
                 resumeData.checkboxStates.showSummary ?? true
             );
             setShowSummary(resumeData.checkboxStates.showSummary ?? true);
+            // Skills default to ON: resumes saved before the toggle have no value.
+            setShowSkills(resumeData.checkboxStates.showSkills ?? true);
             setShowProjects(resumeData.checkboxStates.showProjects ?? false);
             setShowLeadership(
                 resumeData.checkboxStates.showLeadership ?? false
@@ -1721,6 +1725,7 @@ function App() {
                     showLeadership,
                     showPublications,
                     showCertifications,
+                    showSkills,
                     showTherapeuticAreas,
                 };
             const hasPublications = saveResumeData.publications &&
@@ -1748,6 +1753,7 @@ function App() {
                     showLeadership: saveChecks.showLeadership,
                     showPublications: finalShowPublications,
                     showCertifications: finalShowCertifications,
+                    showSkills: saveChecks.showSkills ?? true,
                     showTherapeuticAreas: saveChecks.showTherapeuticAreas,
                 },
                 sectionOrder: finalSectionOrder,
@@ -1818,6 +1824,7 @@ function App() {
         showLeadership,
         showPublications,
         showCertifications,
+        showSkills,
         showTherapeuticAreas,
     };
 
@@ -2523,6 +2530,7 @@ function App() {
                         showLeadership: showLeadership,
                         showPublications: showPublications,
                         showCertifications: showCertifications,
+                        showSkills: showSkills,
                         showTherapeuticAreas: showTherapeuticAreas,
                         version: versionV,
                         sectionOrder: sectionOrder,
@@ -2575,6 +2583,8 @@ function App() {
                 summary: showSummary ? resumeData.summary : "",
                 projects: showProjects ? resumeData.projects : [],
                 leadership: showLeadership ? resumeData.leadership : [],
+                // Skills off: not sent to the AI, so it cannot change them.
+                skills: showSkills ? resumeData.skills : [],
                 publications: showPublications ? (resumeData as any).publications : [],
             } as typeof resumeData;
             // Therapeutic areas and custom sections must never reach the AI —
@@ -2634,7 +2644,9 @@ function App() {
                     workExperience:
                         optimizedDataResult.workExperience ||
                         resumeData.workExperience,
-                    skills: processSkills(optimizedDataResult.skills || resumeData.skills),
+                    skills: showSkills
+                        ? processSkills(optimizedDataResult.skills || resumeData.skills)
+                        : resumeData.skills,
                     education: optimizedDataResult.education || resumeData.education,
                     projects: showProjects
                         ? optimizedDataResult.projects || resumeData.projects
@@ -3056,14 +3068,15 @@ function App() {
                                             {
                                                 id: "skills",
                                                 title: "Skills",
-                                                component: (
+                                                component: showSkills ? (
                                                     <Skills
                                                         data={resumeData.skills}
                                                         onChange={updateSkills}
                                                     />
-                                                ),
-                                                isEnabled: true,
-                                                showToggle: false,
+                                                ) : <div className="text-gray-500 italic">Skills section is disabled</div>,
+                                                isEnabled: showSkills,
+                                                onToggle: (enabled: boolean) => setShowSkills(enabled),
+                                                showToggle: true,
                                             },
                                             {
                                                 id: "education",
@@ -3390,6 +3403,7 @@ function App() {
                                         <ResumePreview
                                             data={resumeData}
                                             showLeadership={showLeadership}
+ showSkills={showSkills}
                                             showProjects={showProjects}
                                             showSummary={showSummary}
                                             showPublications={showPublications}
@@ -3410,6 +3424,7 @@ function App() {
                                         <ResumePreview
                                             data={resumeData}
                                             showLeadership={showLeadership}
+ showSkills={showSkills}
                                             showProjects={showProjects}
                                             showSummary={showSummary}
                                             showPublications={showPublications}
@@ -3431,6 +3446,7 @@ function App() {
  requiredPages={versionV === 3 ? 3 : 2}
                                             data={resumeData}
                                             showLeadership={showLeadership}
+ showSkills={showSkills}
                                             showProjects={showProjects}
                                             showSummary={showSummary}
                                             showPublications={showPublications}
@@ -3449,6 +3465,7 @@ function App() {
                                     {/* <ResumePreview
                                         data={resumeData}
                                         showLeadership={showLeadership}
+ showSkills={showSkills}
                                         showProjects={showProjects}
                                         showSummary={showSummary}
                                         showChanges={userRole !== "admin"}
@@ -3556,14 +3573,15 @@ function App() {
                                                             {
                                                                 id: "skills",
                                                                 title: "Skills",
-                                                                component: (
+                                                                component: showSkills ? (
                                                                     <Skills
                                                                         data={optimizedData.skills}
                                                                         onChange={updateOptimizedSkills}
                                                                     />
-                                                                ),
-                                                                isEnabled: true,
-                                                                showToggle: false,
+                                                                ) : <div className="text-gray-500 italic">Skills section is disabled</div>,
+                                                                isEnabled: showSkills,
+                                                                onToggle: (enabled: boolean) => setShowSkills(enabled),
+                                                                showToggle: true,
                                                             },
                                                             {
                                                                 id: "education",
@@ -3705,6 +3723,7 @@ function App() {
                                                             showLeadership={
                                                                 showLeadership
                                                             }
+ showSkills={showSkills}
                                                             showProjects={
                                                                 showProjects
                                                             }
@@ -3730,6 +3749,7 @@ function App() {
                                                             showLeadership={
                                                                 showLeadership
                                                             }
+ showSkills={showSkills}
                                                             showProjects={
                                                                 showProjects
                                                             }
@@ -3756,6 +3776,7 @@ function App() {
                                                             showLeadership={
                                                                 showLeadership
                                                             }
+ showSkills={showSkills}
                                                             showProjects={
                                                                 showProjects
                                                             }
@@ -3808,6 +3829,7 @@ function App() {
                                         {/* <ResumePreview
                                             data={baseResume}
                                             showLeadership={showLeadership}
+ showSkills={showSkills}
                                             showProjects={showProjects}
                                             showSummary={showSummary}
                                             showPublications={showPublications}
@@ -3819,6 +3841,7 @@ function App() {
                                             <ResumePreview
                                                 data={resumeData}
                                                 showLeadership={showLeadership}
+ showSkills={showSkills}
                                                 showProjects={showProjects}
                                                 showSummary={showSummary}
                                                 showPublications={showPublications}
@@ -3833,6 +3856,7 @@ function App() {
                                             <ResumePreview
                                                 data={resumeData}
                                                 showLeadership={showLeadership}
+ showSkills={showSkills}
                                                 showProjects={showProjects}
                                                 showSummary={showSummary}
                                                 showPublications={showPublications}
@@ -3848,6 +3872,7 @@ function App() {
  requiredPages={versionV === 3 ? 3 : 2}
                                                 data={resumeData}
                                                 showLeadership={showLeadership}
+ showSkills={showSkills}
                                                 showProjects={showProjects}
                                                 showTherapeuticAreas={showTherapeuticAreas}
                                                 showChanges={false}
@@ -3867,6 +3892,7 @@ function App() {
                                             <ResumePreview
                                                 data={resumeData}
                                                 showLeadership={showLeadership}
+ showSkills={showSkills}
                                                 showProjects={showProjects}
                                                 showSummary={showSummary}
                                                 showPublications={showPublications}
@@ -3881,6 +3907,7 @@ function App() {
                                             <ResumePreview
                                                 data={resumeData}
                                                 showLeadership={showLeadership}
+ showSkills={showSkills}
                                                 showProjects={showProjects}
                                                 showSummary={showSummary}
                                                 showPublications={showPublications}
@@ -3896,6 +3923,7 @@ function App() {
  requiredPages={versionV === 3 ? 3 : 2}
                                                 data={resumeData}
                                                 showLeadership={showLeadership}
+ showSkills={showSkills}
                                                 showProjects={showProjects}
                                                 showTherapeuticAreas={showTherapeuticAreas}
                                                 showChanges={false}
@@ -3917,6 +3945,7 @@ function App() {
                         <ResumePreview
                             data={optimizedData}
                             showLeadership={showLeadership}
+ showSkills={showSkills}
                             showProjects={showProjects}
                             showSummary={showSummary}
                             showChanges={false}
@@ -3926,6 +3955,7 @@ function App() {
                         <ResumePreview
                             data={resumeData}
                             showLeadership={showLeadership}
+ showSkills={showSkills}
                             showProjects={showProjects}
                             showSummary={showSummary}
                             showChanges={false}
@@ -3940,6 +3970,7 @@ function App() {
                                 <ResumePreview
                                     data={optimizedData}
                                     showLeadership={showLeadership}
+ showSkills={showSkills}
                                     showProjects={showProjects}
                                     showSummary={showSummary}
                                     showPublications={showPublications}
@@ -3955,6 +3986,7 @@ function App() {
                                 <ResumePreview
                                     data={optimizedData}
                                     showLeadership={showLeadership}
+ showSkills={showSkills}
                                     showProjects={showProjects}
                                     showSummary={showSummary}
                                     showPublications={showPublications}
@@ -3971,6 +4003,7 @@ function App() {
  requiredPages={versionV === 3 ? 3 : 2}
                                     data={optimizedData}
                                     showLeadership={showLeadership}
+ showSkills={showSkills}
                                     showProjects={showProjects}
                                     showSummary={showSummary}
                                     showPublications={showPublications}
@@ -3989,6 +4022,7 @@ function App() {
                                 <ResumePreview
                                     data={resumeData}
                                     showLeadership={showLeadership}
+ showSkills={showSkills}
                                     showProjects={showProjects}
                                     showSummary={showSummary}
                                     showPublications={showPublications}
@@ -4004,6 +4038,7 @@ function App() {
                                 <ResumePreview
                                     data={resumeData}
                                     showLeadership={showLeadership}
+ showSkills={showSkills}
                                     showProjects={showProjects}
                                     showSummary={showSummary}
                                     showPublications={showPublications}
@@ -4020,6 +4055,7 @@ function App() {
  requiredPages={versionV === 3 ? 3 : 2}
                                     data={resumeData}
                                     showLeadership={showLeadership}
+ showSkills={showSkills}
                                     showProjects={showProjects}
                                     showSummary={showSummary}
                                     showPublications={showPublications}

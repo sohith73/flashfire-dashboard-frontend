@@ -5,6 +5,7 @@ import { savePdf } from "../../../utils/savePdf.ts";
 import { useOperationsStore } from "../../../state_management/Operations.ts";
 import { withAdditionalInfoItems } from "../utils/educationPayload";
 import { withBulletedCustomSections } from "../utils/customSectionBullets";
+import { leadershipSubtitleRows, withExpandedLeadershipSubtitles } from "../utils/leadershipSubtitles";
 // import { ResumeScalingModal } from "./ResumeScalingModal";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js`;
@@ -95,6 +96,10 @@ interface ResumeData {
         id: string;
         title: string;
         organization: string;
+        subtitle?: string;
+        extraSubtitles?: string[];
+        location?: string;
+        duration?: string;
     }>;
     skills: Array<{
         id: string;
@@ -133,6 +138,8 @@ interface ResumeData {
 interface ResumePreviewProps {
     data: ResumeData;
     showLeadership?: boolean;
+    /** Skills section on/off. Defaults to on so existing resumes are unchanged. */
+    showSkills?: boolean;
     showProjects?: boolean;
     showSummary?: boolean;
     showPublications?: boolean; // Added for Publications section
@@ -152,6 +159,7 @@ interface ResumePreviewProps {
 export const ResumePreview: React.FC<ResumePreviewProps> = ({
     data,
     showLeadership = true,
+    showSkills = true,
     showProjects = false,
     showSummary = true,
     showPublications = false,
@@ -519,8 +527,8 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
                 summary: data.summary || "",
                 workExperience: data.workExperience || [],
                 projects: data.projects || [],
-                leadership: data.leadership || [],
-                skills: data.skills || [],
+                leadership: withExpandedLeadershipSubtitles(data.leadership),
+                skills: showSkills ? data.skills || [] : [],
                 education: withAdditionalInfoItems(data.education),
                 publications: data.publications || [],
                 certifications: data.certifications || [],
@@ -661,8 +669,8 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
                 summary: data.summary || "",
                 workExperience: data.workExperience || [],
                 projects: data.projects || [],
-                leadership: data.leadership || [],
-                skills: data.skills || [],
+                leadership: withExpandedLeadershipSubtitles(data.leadership),
+                skills: showSkills ? data.skills || [] : [],
                 education: withAdditionalInfoItems(data.education),
                 publications: data.publications || [],
                 certifications: data.certifications || [],
@@ -912,8 +920,8 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
                 summary: data.summary || "",
                 workExperience: data.workExperience || [],
                 projects: data.projects || [],
-                leadership: data.leadership || [],
-                skills: data.skills || [],
+                leadership: withExpandedLeadershipSubtitles(data.leadership),
+                skills: showSkills ? data.skills || [] : [],
                 education: withAdditionalInfoItems(data.education),
                 publications: data.publications || [],
                 certifications: data.certifications || [],
@@ -1729,20 +1737,6 @@ Tip: If the PDF shows extra pages, reduce the scale slightly and try again.`);
                                         >
                                             {renderMarkedText(item.title)}
                                         </div>
-                                        {/* Second line, opposite the dates. Not
-                                            bold, matching the position line in
-                                            work experience. */}
-                                        {item.subtitle?.trim() && (
-                                            <div
-                                                style={{
-                                                    fontSize: styles.fontSize,
-                                                    letterSpacing: "-0.025em",
-                                                    lineHeight: styles.lineHeight,
-                                                }}
-                                            >
-                                                {renderMarkedText(item.subtitle)}
-                                            </div>
-                                        )}
                                     </div>
                                     {(item.location?.trim() || item.duration?.trim()) && (
                                         <div
@@ -1777,6 +1771,53 @@ Tip: If the PDF shows extra pages, reduce the scale slightly and try again.`);
                                         </div>
                                     )}
                                 </div>
+                                {/* Subtitles: below the title/date row at full page width,
+                                    bulleted when there are two or more. See
+                                    utils/leadershipSubtitles.ts. */}
+                                {leadershipSubtitleRows(item).map((row, rowIndex) =>
+                                    row.bullet ? (
+                                        <div
+                                            key={`sub-${rowIndex}`}
+                                            style={{
+                                                display: "flex",
+                                                alignItems: "flex-start",
+                                                marginBottom: styles.bulletSpacing,
+                                            }}
+                                        >
+                                            <span
+                                                style={{
+                                                    fontSize: styles.fontSize,
+                                                    marginRight: "4px",
+                                                    minWidth: "8px",
+                                                }}
+                                            >
+                                                •
+                                            </span>
+                                            <div
+                                                style={{
+                                                    textAlign: "justify",
+                                                    fontSize: styles.fontSize,
+                                                    lineHeight: styles.lineHeight,
+                                                    letterSpacing: "-0.025em",
+                                                }}
+                                            >
+                                                {renderMarkedText(row.text)}
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <div
+                                            key={`sub-${rowIndex}`}
+                                            style={{
+                                                textAlign: "justify",
+                                                fontSize: styles.fontSize,
+                                                letterSpacing: "-0.025em",
+                                                lineHeight: styles.lineHeight,
+                                            }}
+                                        >
+                                            {renderMarkedText(row.text)}
+                                        </div>
+                                    )
+                                )}
                                 {item.organization &&
                                     item.organization
                                         .split(/\r?\n/)
@@ -1822,6 +1863,7 @@ Tip: If the PDF shows extra pages, reduce the scale slightly and try again.`);
                 );
 
             case "skills":
+                if (!showSkills) return null;
                 const skillsFontSize = Math.max(11, Math.round(13 * scalingFactor)) + "px";
                 return (
                     <div
@@ -2433,8 +2475,8 @@ Tip: If the PDF shows extra pages, reduce the scale slightly and try again.`);
                 summary: data.summary || "",
                 workExperience: data.workExperience || [],
                 projects: data.projects || [],
-                leadership: data.leadership || [],
-                skills: data.skills || [],
+                leadership: withExpandedLeadershipSubtitles(data.leadership),
+                skills: showSkills ? data.skills || [] : [],
                 education: withAdditionalInfoItems(data.education),
                 publications: data.publications || [],
                 certifications: data.certifications || [],

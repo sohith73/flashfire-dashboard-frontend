@@ -7,6 +7,8 @@ interface LeadershipItem {
     organization: string;
     /** Second line on the left, opposite the dates. Free text. */
     subtitle?: string;
+    /** More subtitle lines for the same role (shown together as bullets). */
+    extraSubtitles?: string[];
     /** Right-hand column, same shape as work experience. Optional so entries
      *  saved before these fields existed keep working; both render only when
      *  filled in. */
@@ -70,6 +72,14 @@ export const Leadership: React.FC<LeadershipProps> = ({ data, onChange }) => {
         onChange(
             data.map((item) =>
                 item.id === id ? { ...item, [field]: value } : item
+            )
+        );
+    };
+
+    const setExtraSubtitles = (id: string, extra: string[]) => {
+        onChange(
+            data.map((item) =>
+                item.id === id ? { ...item, extraSubtitles: extra } : item
             )
         );
     };
@@ -250,7 +260,7 @@ export const Leadership: React.FC<LeadershipProps> = ({ data, onChange }) => {
                             <label className="block text-sm font-medium text-gray-700 mb-1">
                                 Subtitle
                                 <span className="ml-1 font-normal text-gray-400">
-                                    (optional second line, e.g. a role or team)
+                                    (optional, e.g. a role or team - add more below)
                                 </span>
                             </label>
                             <input
@@ -266,6 +276,47 @@ export const Leadership: React.FC<LeadershipProps> = ({ data, onChange }) => {
                                 placeholder="Student Chapter - Michigan"
                                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                             />
+                            {(leadership.extraSubtitles || []).map((extra, extraIndex) => (
+                                <div key={extraIndex} className="flex items-center gap-2 mt-2">
+                                    <input
+                                        type="text"
+                                        value={extra}
+                                        onChange={(e) => {
+                                            const next = [...(leadership.extraSubtitles || [])];
+                                            next[extraIndex] = e.target.value;
+                                            setExtraSubtitles(leadership.id, next);
+                                        }}
+                                        placeholder={`Subtitle ${extraIndex + 2}`}
+                                        className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setExtraSubtitles(
+                                                leadership.id,
+                                                (leadership.extraSubtitles || []).filter((_, i) => i !== extraIndex)
+                                            )
+                                        }
+                                        className="text-red-600 hover:text-red-800"
+                                        title="Remove this subtitle"
+                                    >
+                                        <Trash2 size={16} />
+                                    </button>
+                                </div>
+                            ))}
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setExtraSubtitles(leadership.id, [...(leadership.extraSubtitles || []), ""])
+                                }
+                                className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-800"
+                            >
+                                <Plus size={14} />
+                                Add subtitle
+                            </button>
+                            <p className="text-xs text-gray-500 mt-1">
+                                With two or more subtitles each one is shown as a bullet.
+                            </p>
                         </div>
 
                         {/* Right-hand column, mirroring work experience:
