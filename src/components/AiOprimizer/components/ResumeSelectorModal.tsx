@@ -140,7 +140,7 @@ export default function ResumeSelectorModal({
                 if (version === 0 || version === undefined) {
                     const allResumes: any[] = [];
 
-                    const [resAll, resV1, resV2] = await Promise.all([
+                    const [resAll, resV1, resV2, resV3] = await Promise.all([
                         fetch(`${apiUrl}/api/resumes/all`, {
                             headers: { "user-role": userRole },
                         }).catch(() => null),
@@ -148,6 +148,9 @@ export default function ResumeSelectorModal({
                             headers: { "user-role": userRole },
                         }).catch(() => null),
                         fetch(`${apiUrl}/api/resumes/v2`, {
+                            headers: { "user-role": userRole },
+                        }).catch(() => null),
+                        fetch(`${apiUrl}/api/resumes/v3`, {
                             headers: { "user-role": userRole },
                         }).catch(() => null),
                     ]);
@@ -173,6 +176,13 @@ export default function ResumeSelectorModal({
                         }
                     }
 
+                    if (resV3 && resV3.ok) {
+                        const data = await resV3.json();
+                        if (Array.isArray(data)) {
+                            allResumes.push(...data.map((r: any) => ({ ...r, V: 3 })));
+                        }
+                    }
+
                     // Deduplicate resumes: for each name+version combination, keep only one
                     const deduplicated = deduplicateResumes(allResumes);
                     setResumes(deduplicated);
@@ -184,6 +194,7 @@ export default function ResumeSelectorModal({
                     if (isAdmin) {
                         if (version == 1) url = `${apiUrl}/api/resumes/v1`;
                         if (version == 2) url = `${apiUrl}/api/resumes/v2`;
+                        if (version == 3) url = `${apiUrl}/api/resumes/v3`;
                     } else {
                         url = `${apiUrl}/api/resumes/all`;
                     }
@@ -446,14 +457,16 @@ export default function ResumeSelectorModal({
                                             {/* Version badge */}
                                             <span
                                                 className={
-                                                    r.V === 2
+                                                    r.V === 3
+                                                        ? "px-2 py-0.5 text-xs rounded-full bg-purple-100 text-purple-800 border border-purple-200"
+                                                        : r.V === 2
                                                         ? "px-2 py-0.5 text-xs rounded-full bg-red-100 text-red-800 border border-red-200"
                                                         : r.V === 1
                                                             ? "px-2 py-0.5 text-xs rounded-full bg-orange-100 text-orange-800 border border-orange-200"
                                                             : "px-2 py-0.5 text-xs rounded-full bg-green-100 text-green-800 border border-green-200"
                                                 }
                                             >
-                                                {r.V === 2 ? "Medical resume" : r.V === 1 ? "V1 resume" : "Normal"}
+                                                {r.V === 3 ? "3-Page resume" : r.V === 2 ? "Medical resume" : r.V === 1 ? "V1 resume" : "Normal"}
                                             </span>
                                             {isAdmin && (
                                                 <button

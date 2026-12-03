@@ -102,6 +102,8 @@ interface ResumePreviewProps {
     sectionOrder?: string[]; // Add section order prop
     sectionTitles?: Record<string, string>;
     onDownloadClick?: () => void;
+    /** Exact PDF length for this template. Medical = 2 (default), 3-Page template = 3. */
+    requiredPages?: number;
 }
 
 export const ResumePreviewMedical: React.FC<ResumePreviewProps> = ({
@@ -117,6 +119,7 @@ export const ResumePreviewMedical: React.FC<ResumePreviewProps> = ({
     sectionOrder = ["personalInfo", "summary", "workExperience", "projects", "leadership", "skills", "education", "publications", "certifications"],
     sectionTitles = {},
     onDownloadClick,
+    requiredPages = REQUIRED_MEDICAL_PDF_PAGES,
 }) => {
     // Viewers that only know the saved job metadata (job card, Documents page)
     // cannot pass this flag: it is not stored on the job. Certifications are
@@ -230,7 +233,7 @@ export const ResumePreviewMedical: React.FC<ResumePreviewProps> = ({
     // One decision, four consumers: the button's disabled flag, its colour, its
     // label, and the warning panel. Deriving them separately is how the modal
     // ended up warning "spans 3 pages" next to a live green Download button.
-    const downloadGate = medicalDownloadGate(pdfPageCount, { enforceMinimum: isOperator });
+    const downloadGate = medicalDownloadGate(pdfPageCount, { enforceMinimum: isOperator, requiredPages });
 
     const loadingMessages = [
         "Our PDF engine is optimizing the PDF view...",
@@ -1133,7 +1136,7 @@ export const ResumePreviewMedical: React.FC<ResumePreviewProps> = ({
     const allowMedicalSave = async (blob: Blob): Promise<boolean> => {
         const pages = await countPdfPages(blob, pdfjsLib);
         if (pages !== null) setPdfPageCount(pages);
-        const gate = medicalDownloadGate(pages, { enforceMinimum: isOperator });
+        const gate = medicalDownloadGate(pages, { enforceMinimum: isOperator, requiredPages });
         if (gate.blocked) {
             toastUtils.error(gate.message || "This resume cannot be downloaded at its current length.");
             setShowScaleModal(true);
@@ -1262,7 +1265,7 @@ export const ResumePreviewMedical: React.FC<ResumePreviewProps> = ({
 3. Confirm the live preview looks right.
 4. Click "Download PDF" to save your resume.
 
-Tip: For medical resumes, make sure the PDF is exactly ${REQUIRED_MEDICAL_PDF_PAGES} pages before downloading.`);
+Tip: For medical resumes, make sure the PDF is exactly ${requiredPages} pages before downloading.`);
     };
 
     // Generate preview PDF
@@ -1736,7 +1739,7 @@ Tip: For medical resumes, make sure the PDF is exactly ${REQUIRED_MEDICAL_PDF_PA
                                         color: "#6b7280",
                                     }}
                                 >
-                                    Fine-tune scale and confirm 2-page output in live preview.
+                                    Fine-tune scale and confirm {requiredPages}-page output in live preview.
                                 </p>
                             </div>
                             <button
@@ -1899,13 +1902,13 @@ Tip: For medical resumes, make sure the PDF is exactly ${REQUIRED_MEDICAL_PDF_PA
                                         <strong style={{ color: "#334155" }}>Adjust scale to control final PDF length.</strong>
                                         <br />
                                         <span style={{ color: "#64748b", marginTop: "0.5rem", display: "block" }}>
-                                            Keep preview at 2 pages for best resume format.
+                                            Keep preview at {requiredPages} pages for best resume format.
                                         </span>
                                     </div>
                                 </div>
 
                                 {/* Page Count Warning - Below 2 pages */}
-                                {pdfPageCount !== null && pdfPageCount < REQUIRED_MEDICAL_PDF_PAGES && (
+                                {pdfPageCount !== null && pdfPageCount < requiredPages && (
                                     <div style={{
                                         marginBottom: "1rem",
                                         padding: "1rem",
@@ -1925,13 +1928,13 @@ Tip: For medical resumes, make sure the PDF is exactly ${REQUIRED_MEDICAL_PDF_PA
                                             </strong>
                                         </div>
                                         <div style={{ fontSize: "0.85rem", color: "#78350f", lineHeight: "1.5" }}>
-                                            Increase scale slightly so preview reaches {REQUIRED_MEDICAL_PDF_PAGES} pages before download.
+                                            Increase scale slightly so preview reaches {requiredPages} pages before download.
                                         </div>
                                     </div>
                                 )}
 
                                 {/* Page Count Warning - Above 2 pages */}
-                                {pdfPageCount !== null && pdfPageCount > REQUIRED_MEDICAL_PDF_PAGES && (
+                                {pdfPageCount !== null && pdfPageCount > requiredPages && (
                                     <div style={{
                                         marginBottom: "1rem",
                                         padding: "1rem",
@@ -1951,13 +1954,13 @@ Tip: For medical resumes, make sure the PDF is exactly ${REQUIRED_MEDICAL_PDF_PA
                                             </strong>
                                         </div>
                                         <div style={{ fontSize: "0.85rem", color: "#78350f", lineHeight: "1.5" }}>
-                                            Download is blocked until this fits in {REQUIRED_MEDICAL_PDF_PAGES} pages. Reduce the scale and the preview will update.
+                                            Download is blocked until this fits in {requiredPages} pages. Reduce the scale and the preview will update.
                                         </div>
                                     </div>
                                 )}
 
                                 {/* Page Count Success - Medical resume exactly 2 pages */}
-                                {pdfPageCount !== null && pdfPageCount === REQUIRED_MEDICAL_PDF_PAGES && (
+                                {pdfPageCount !== null && pdfPageCount === requiredPages && (
                                     <div style={{
                                         marginBottom: "1rem",
                                         padding: "1rem",
@@ -1972,7 +1975,7 @@ Tip: For medical resumes, make sure the PDF is exactly ${REQUIRED_MEDICAL_PDF_PA
                                         }}>
                                             <span style={{ fontSize: "1.25rem" }}>✅</span>
                                             <strong style={{ color: "#059669", fontSize: "0.9rem" }}>
-                                                Your resume looks good in {REQUIRED_MEDICAL_PDF_PAGES} pages - Ready to download
+                                                Your resume looks good in {requiredPages} pages - Ready to download
                                             </strong>
                                         </div>
                                     </div>

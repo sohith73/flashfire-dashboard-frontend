@@ -1201,8 +1201,8 @@ const handleDelete = async (item: Entry, category: "base" | "optimized" | "cover
                                             />
                                         )}
                                         
-                                        {resumeData.version === 2 && (
-                                            <ResumePreviewMedical
+                                        {(resumeData.version === 2 || resumeData.version === 3) && (
+                                            <ResumePreviewMedical requiredPages={resumeData.version === 3 ? 3 : 2}
                                                 data={resumeData.resumeData}
                                                 showLeadership={resumeData.showLeadership}
                                                 showProjects={resumeData.showProjects}

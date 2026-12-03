@@ -39,6 +39,9 @@
 /** A medical resume is exactly this many pages. */
 export const REQUIRED_MEDICAL_PDF_PAGES = 2;
 
+/** The 3-page template (V=3) reuses the medical layout and is exactly this many pages. */
+export const REQUIRED_THREE_PAGE_PDF_PAGES = 3;
+
 export type MedicalGateReason = "too-many" | "too-few";
 
 export interface MedicalDownloadGate {
@@ -65,30 +68,31 @@ const OPEN: MedicalDownloadGate = { blocked: false, reason: null, label: null, m
  */
 export function medicalDownloadGate(
      pageCount: number | null | undefined,
-     opts: { enforceMinimum?: boolean } = {}
+     opts: { enforceMinimum?: boolean; requiredPages?: number } = {}
 ): MedicalDownloadGate {
+     const REQUIRED_PAGES = opts.requiredPages ?? REQUIRED_MEDICAL_PDF_PAGES;
      if (typeof pageCount !== "number" || !Number.isFinite(pageCount)) return OPEN;
 
-     if (pageCount > REQUIRED_MEDICAL_PDF_PAGES) {
+     if (pageCount > REQUIRED_PAGES) {
           return {
                blocked: true,
                reason: "too-many",
-               label: `Please scale down to ${REQUIRED_MEDICAL_PDF_PAGES} pages`,
+               label: `Please scale down to ${REQUIRED_PAGES} pages`,
                message:
-                    `A medical resume must fit in ${REQUIRED_MEDICAL_PDF_PAGES} pages. ` +
+                    `A resume of this template must fit in ${REQUIRED_PAGES} pages. ` +
                     `This one spans ${pageCount}. Reduce the scale until the preview shows ` +
-                    `${REQUIRED_MEDICAL_PDF_PAGES} pages, then download.`,
+                    `${REQUIRED_PAGES} pages, then download.`,
           };
      }
 
-     if (opts.enforceMinimum && pageCount < REQUIRED_MEDICAL_PDF_PAGES) {
+     if (opts.enforceMinimum && pageCount < REQUIRED_PAGES) {
           return {
                blocked: true,
                reason: "too-few",
                label: `Showing ${pageCount} page${pageCount === 1 ? "" : "s"} - increase scale`,
                message:
-                    `A medical resume should fill ${REQUIRED_MEDICAL_PDF_PAGES} pages. ` +
-                    `Increase the scale until the preview reaches ${REQUIRED_MEDICAL_PDF_PAGES} pages.`,
+                    `A resume of this template should fill ${REQUIRED_PAGES} pages. ` +
+                    `Increase the scale until the preview reaches ${REQUIRED_PAGES} pages.`,
           };
      }
 
@@ -117,4 +121,64 @@ export async function countPdfPages(blob: Blob, pdfjs: PdfJsLike): Promise<numbe
           console.error("[medicalPdfPageRule] could not read page count:", err);
           return null;
      }
+}
+
+/**
+ * Largest scale (0.5 - 1.5, step 0.02, the same grid as the scale slider and the
+ * Speedy Apply server) whose PDF still fits `target` pages.
+ *
+ * Used where nobody is looking at a slider (the job card's direct download for a
+ * client). `render(scale)` resolves to { blob, pages }. Pages only grow with
+ * scale, so this is a binary search. Returns fits=false with the smallest-scale
+ * PDF when even 0.5 spills, and fits=null when pages cannot be counted (fails
+ * open, like the rest of this file).
+ */
+export async function findScaleForPages(
+     render: (scale: number) => Promise<{ blob: Blob; pages: number | null }>,
+     target: number
+): Promise<{ blob: Blob; pages: number | null; scale: number; fits: boolean | null }> {
+     const MIN = 0.5;
+     const STEP = 0.02;
+     const top = Math.round((1.5 - MIN) / STEP);
+     const scaleAt = (i: number) => Math.round((MIN + i * STEP) * 100) / 100;
+     const seen = new Map<number, { blob: Blob; pages: number | null }>();
+     const at = async (i: number) => {
+          if (!seen.has(i)) seen.set(i, await render(scaleAt(i)));
+          return seen.get(i)!;
+     };
+     const fits = (r: { pages: number | null }) => r.pages !== null && r.pages <= target;
+     const done = (i: number, r: { blob: Blob; pages: number | null }, ok: boolean | null = true) => ({
+          blob: r.blob,
+          pages: r.pages,
+          scale: scaleAt(i),
+          fits: ok,
+     });
+
+     const start = Math.round((1.0 - MIN) / STEP);
+     const first = await at(start);
+     if (first.pages === null) return done(start, first, null);
+
+     let lo: number;
+     let hi: number;
+     if (fits(first)) {
+          lo = start;
+          const max = await at(top);
+          if (max.pages === null) return done(top, max, null);
+          if (fits(max)) return done(top, max);
+          hi = top;
+     } else {
+          hi = start;
+          const min = await at(0);
+          if (min.pages === null) return done(0, min, null);
+          if (!fits(min)) return done(0, min, false);
+          lo = 0;
+     }
+     while (hi - lo > 1) {
+          const mid = (lo + hi) >> 1;
+          const r = await at(mid);
+          if (r.pages === null) return done(mid, r, null);
+          if (fits(r)) lo = mid;
+          else hi = mid;
+     }
+     return done(lo, await at(lo));
 }

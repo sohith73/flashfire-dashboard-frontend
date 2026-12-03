@@ -45,6 +45,12 @@ import { savePdf } from "../utils/savePdf.ts";
 import { sectionTitlesOf } from "../utils/sectionTitles.ts";
 
 import { withAdditionalInfoItems } from "./AiOprimizer/utils/educationPayload";
+import * as pdfjsLib from "pdfjs-dist";
+import {
+    REQUIRED_THREE_PAGE_PDF_PAGES,
+    countPdfPages,
+    findScaleForPages,
+} from "../utils/medicalPdfPageRule";
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
 
 const formatRemovalNoteDate = (at: string | null): string => {
@@ -1728,7 +1734,8 @@ export default function JobModal({
                         </p>
                         <p className="text-xs text-blue-700">
                           Version {jobDetails.optimizedResume.version === 0 ? 'Standard' : 
-                                   jobDetails.optimizedResume.version === 1 ? 'Hybrid' : 'Medical'}
+                                   jobDetails.optimizedResume.version === 1 ? 'Hybrid' :
+                                   jobDetails.optimizedResume.version === 3 ? '3-Page' : 'Medical'}
                         </p>
                       </div>
                       <button
@@ -1808,9 +1815,9 @@ export default function JobModal({
                                     {(() => {
                                         // Use V from API for resume type: V=0 normal 1-pager, V=2 medical (V can be on optimizedResume or inside resumeData)
                                         const resumeVersion = resumeData.resumeData?.V ?? resumeData.V ?? resumeData.version ?? 0;
-                                        if (resumeVersion === 2) {
+                                        if (resumeVersion === 2 || resumeVersion === 3) {
                                             return (
-                                                <ResumePreviewMedical
+                                                <ResumePreviewMedical requiredPages={resumeVersion === 3 ? 3 : 2}
                                                     data={resumeData.resumeData}
                                                     showLeadership={resumeData.showLeadership}
                                                     showProjects={resumeData.showProjects}
@@ -2244,7 +2251,7 @@ export default function JobModal({
 
             // Check if resume version is 2 (Medical)
             const resumeVersion = resumeData.V || 0;
-            const isVersion2 = resumeVersion === 2;
+            const isVersion2 = resumeVersion === 2 || resumeVersion === 3;
 
             // Step 2: Optimize the resume
             const prompt = buildResumeOptimizationInstructionPrompt(jobDesc);
@@ -2447,16 +2454,40 @@ export default function JobModal({
                                 },
                                 sectionTitles: sectionTitlesOf(optimizedData, resumeData),
                             };
-                            const pdfResponse = await fetch(`${pdfServerUrl}/v1/generate-pdf`, {
-                                method: "POST",
-                                headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify(pdfPayload),
-                            });
-                            if (!pdfResponse.ok) {
-                                toastUtils.dismissToast(pdfLoadingToast);
-                                throw new Error(`PDF generation failed: ${pdfResponse.status}`);
+                            const generate = async (extra: Record<string, unknown> = {}) => {
+                                const r = await fetch(`${pdfServerUrl}/v1/generate-pdf`, {
+                                    method: "POST",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify({ ...pdfPayload, ...extra }),
+                                });
+                                if (!r.ok) {
+                                    toastUtils.dismissToast(pdfLoadingToast);
+                                    throw new Error(`PDF generation failed: ${r.status}`);
+                                }
+                                return r.blob();
+                            };
+                            let pdfBlob: Blob;
+                            if (resumeVersion === 3) {
+                                // 3-Page template: the PDF server does not know the 3-page
+                                // target, so find the largest scale that fits 3 pages here.
+                                const best = await findScaleForPages(async (scale) => {
+                                    const blob = await generate({
+                                        scale,
+                                        overrideAutoScale: true,
+                                        sectionOrder: resumeData.sectionOrder || undefined,
+                                    });
+                                    return { blob, pages: await countPdfPages(blob, pdfjsLib) };
+                                }, REQUIRED_THREE_PAGE_PDF_PAGES);
+                                if (best.fits === false) {
+                                    toastUtils.dismissToast(pdfLoadingToast);
+                                    throw new Error(
+                                        `This resume spans ${best.pages} pages even at the smallest scale. A 3-Page resume must fit in ${REQUIRED_THREE_PAGE_PDF_PAGES} pages. Shorten the content and try again.`
+                                    );
+                                }
+                                pdfBlob = best.blob;
+                            } else {
+                                pdfBlob = await generate();
                             }
-                            const pdfBlob = await pdfResponse.blob();
                             const pdfUrl = window.URL.createObjectURL(pdfBlob);
                             const link = document.createElement("a");
                             link.href = pdfUrl;
@@ -3005,8 +3036,8 @@ export default function JobModal({
                             </div>
 
                             <div style={{ flex: 1, overflow: "hidden", padding: "1.5rem" }}>
-                                {optimizedResumeMetadata.version === 2 ? (
-                                    <ResumePreviewMedical
+                                {(optimizedResumeMetadata.version === 2 || optimizedResumeMetadata.version === 3) ? (
+                                    <ResumePreviewMedical requiredPages={optimizedResumeMetadata.version === 3 ? 3 : 2}
                                         data={optimizedResumeData}
                                         showLeadership={optimizedResumeMetadata.showLeadership}
                                         showProjects={optimizedResumeMetadata.showProjects}

@@ -7,7 +7,7 @@ const baseLabel = (resume: { firstName?: string; lastName?: string; name?: strin
     `${resume.firstName || ""} ${resume.lastName || ""}`.trim() || resume.name || "Unnamed";
 
 const versionSuffix = (version: number) =>
-    version === 2 ? " (Medical)" : version === 1 ? " (V1)" : "";
+    version === 3 ? " (3-Page)" : version === 2 ? " (Medical)" : version === 1 ? " (V1)" : "";
 
 interface AssignResumeModalProps {
     open: boolean;

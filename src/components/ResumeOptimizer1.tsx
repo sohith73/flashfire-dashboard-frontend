@@ -2107,8 +2107,8 @@ const DocsTable = ({
                 // accident. It was gated to operators, which left clients able to
                 // view their own resume but not take it away.
                 <div className="resume-preview-container">
-                  {resumeData.version === 2 ? (
-                    <ResumePreviewMedical
+                  {(resumeData.version === 2 || resumeData.version === 3) ? (
+                    <ResumePreviewMedical requiredPages={resumeData.version === 3 ? 3 : 2}
                       data={resumeData.resumeData}
                       showLeadership={resumeData.showLeadership}
                       showProjects={resumeData.showProjects}
@@ -2366,8 +2366,8 @@ const DocsTable = ({
                             sectionOrder={resumeData.sectionOrder}
                           />
                         )}
-                        {resumeData.version === 2 && (
-                          <ResumePreviewMedical
+                        {(resumeData.version === 2 || resumeData.version === 3) && (
+                          <ResumePreviewMedical requiredPages={resumeData.version === 3 ? 3 : 2}
                             data={resumeData.resumeData}
                             showLeadership={resumeData.showLeadership}
                             showProjects={resumeData.showProjects}
