@@ -112,9 +112,6 @@ const OperationsManagement = () => {
   const [loadingGroups, setLoadingGroups] = useState(false);
   const [linkingUser, setLinkingUser] = useState(false);
   const [userGroupMapping, setUserGroupMapping] = useState<UserGroupMapping | null>(null);
-  const [whatsappUnlocked, setWhatsappUnlocked] = useState(opsToolsClient);
-  const [showWhatsappSecretModal, setShowWhatsappSecretModal] = useState(false);
-  const [whatsappSecretError, setWhatsappSecretError] = useState('');
   const [emailGroups, setEmailGroups] = useState<{ id: string; name: string; category: string }[]>([]);
   const [emailTemplates, setEmailTemplates] = useState<{ id: string; name: string; subject: string }[]>([]);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
@@ -153,7 +150,6 @@ const OperationsManagement = () => {
   useEffect(() => {
     if (!opsToolsClient) return;
     setOperationsSessionUnlocked(true);
-    setWhatsappUnlocked(true);
   }, [opsToolsClient]);
 
   useEffect(() => {
@@ -1153,13 +1149,7 @@ const OperationsManagement = () => {
             <span>Send Emails to Recruiters</span>
           </button>
           <button
-            onClick={() => {
-              if (!whatsappUnlocked) {
-                setShowWhatsappSecretModal(true);
-              } else {
-                setActiveSection("whatsapp");
-              }
-            }}
+            onClick={() => setActiveSection("whatsapp")}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all ${
               activeSection === "whatsapp"
                 ? "bg-green-600 text-white shadow-md"
@@ -1168,9 +1158,6 @@ const OperationsManagement = () => {
           >
             <MessageSquare className="w-4 h-4" />
             <span>WhatsApp Notifications</span>
-            {!whatsappUnlocked && (
-              <Lock className="w-3 h-3 text-gray-500" />
-            )}
           </button>
           <button
             onClick={() => setActiveSection("reminders")}
@@ -2304,7 +2291,8 @@ const OperationsManagement = () => {
           </div>
         )}
 
-        {activeSection === "whatsapp" && whatsappUnlocked && (
+        {/* No second key: the Operations unlock already covers this tab. */}
+        {activeSection === "whatsapp" && (
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
               <div>
@@ -2404,29 +2392,6 @@ const OperationsManagement = () => {
           </div>
         )}
 
-        {activeSection === "whatsapp" && !whatsappUnlocked && (
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12">
-            <div className="text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-r from-green-100 to-emerald-100 mb-6">
-                <Lock className="h-8 w-8 text-green-600" />
-              </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                WhatsApp Notifications Locked
-              </h3>
-              <p className="text-sm text-gray-600 mb-6">
-                Please enter the secret key to access WhatsApp notifications
-              </p>
-              <button
-                onClick={() => setShowWhatsappSecretModal(true)}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg text-sm font-semibold text-white hover:opacity-90 transition-all shadow-md"
-              >
-                <Lock className="w-4 h-4" />
-                <span>Unlock WhatsApp</span>
-              </button>
-            </div>
-          </div>
-        )}
-
         {/* No second key: this whole panel only renders once Operations is
             unlocked, so any operator can open Client Reminders. The API still
             checks x-ops-key, which is the operations key. */}
@@ -2451,24 +2416,6 @@ const OperationsManagement = () => {
         )}
       </div>
 
-      <SecretKeyModal
-        isOpen={showWhatsappSecretModal}
-        onClose={() => {
-          setShowWhatsappSecretModal(false);
-          setWhatsappSecretError('');
-        }}
-        onConfirm={(secretKey) => {
-          if (secretKey !== "flashfire@2025") {
-            setWhatsappSecretError("Incorrect secret key. Please try again.");
-            return;
-          }
-          setWhatsappUnlocked(true);
-          setShowWhatsappSecretModal(false);
-          setWhatsappSecretError('');
-          setActiveSection("whatsapp");
-        }}
-        error={whatsappSecretError}
-      />
 
     </div>
   );
