@@ -4,6 +4,7 @@ import * as pdfjsLib from 'pdfjs-dist';
 import { savePdf } from "../../../utils/savePdf.ts";
 import { useOperationsStore } from "../../../state_management/Operations.ts";
 import { withAdditionalInfoItems } from "../utils/educationPayload";
+import { withBulletedCustomSections } from "../utils/customSectionBullets";
 // import { ResumeScalingModal } from "./ResumeScalingModal";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js`;
@@ -523,7 +524,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
                 education: withAdditionalInfoItems(data.education),
                 publications: data.publications || [],
                 certifications: data.certifications || [],
-                customSections: data.customSections || [],
+                customSections: withBulletedCustomSections(data.customSections),
                 checkboxStates: {
                     showSummary: showSummary,
                     showProjects: showProjects,
@@ -665,7 +666,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
                 education: withAdditionalInfoItems(data.education),
                 publications: data.publications || [],
                 certifications: data.certifications || [],
-                customSections: data.customSections || [],
+                customSections: withBulletedCustomSections(data.customSections),
                 checkboxStates: {
                     showSummary: showSummary,
                     showProjects: showProjects,
@@ -916,7 +917,7 @@ export const ResumePreview: React.FC<ResumePreviewProps> = ({
                 education: withAdditionalInfoItems(data.education),
                 publications: data.publications || [],
                 certifications: data.certifications || [],
-                customSections: data.customSections || [],
+                customSections: withBulletedCustomSections(data.customSections),
                 checkboxStates: {
                     showSummary: showSummary,
                     showProjects: showProjects,
@@ -1287,21 +1288,42 @@ Tip: If the PDF shows extra pages, reduce the scale slightly and try again.`);
                     >
                         {(cs.title || "Custom Section").toUpperCase()}
                     </div>
-                    {csContent.split("\n").map((line, i) =>
-                        line.trim() ? (
+                    {/* Each non-empty line is a bullet, laid out exactly like the
+                        experience responsibilities. A bullet the operator typed
+                        themselves ("• ", "- ") is stripped so it is not doubled. */}
+                    {csContent.split("\n").map((rawLine, i) => {
+                        const line = rawLine.replace(/^\s*[•\-–]\s+/, "");
+                        return line.trim() ? (
                             <div
                                 key={i}
                                 style={{
-                                    textAlign: "justify",
-                                    fontSize: styles.fontSize,
-                                    lineHeight: styles.lineHeight,
-                                    letterSpacing: "-0.025em",
+                                    display: "flex",
+                                    alignItems: "flex-start",
+                                    marginBottom: styles.bulletSpacing,
                                 }}
                             >
-                                {renderMarkedText(line)}
+                                <span
+                                    style={{
+                                        fontSize: styles.fontSize,
+                                        marginRight: "4px",
+                                        minWidth: "8px",
+                                    }}
+                                >
+                                    •
+                                </span>
+                                <div
+                                    style={{
+                                        textAlign: "justify",
+                                        fontSize: styles.fontSize,
+                                        lineHeight: styles.lineHeight,
+                                        letterSpacing: "-0.025em",
+                                    }}
+                                >
+                                    {renderMarkedText(line)}
+                                </div>
                             </div>
-                        ) : null
-                    )}
+                        ) : null;
+                    })}
                 </div>
             );
         }
@@ -2416,7 +2438,7 @@ Tip: If the PDF shows extra pages, reduce the scale slightly and try again.`);
                 education: withAdditionalInfoItems(data.education),
                 publications: data.publications || [],
                 certifications: data.certifications || [],
-                customSections: data.customSections || [],
+                customSections: withBulletedCustomSections(data.customSections),
                 checkboxStates: {
                     showSummary: showSummary,
                     showProjects: showProjects,

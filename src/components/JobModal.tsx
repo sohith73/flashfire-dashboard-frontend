@@ -45,6 +45,7 @@ import { savePdf } from "../utils/savePdf.ts";
 import { sectionTitlesOf } from "../utils/sectionTitles.ts";
 
 import { withAdditionalInfoItems } from "./AiOprimizer/utils/educationPayload";
+import { withBulletedCustomSections } from "./AiOprimizer/utils/customSectionBullets";
 import * as pdfjsLib from "pdfjs-dist";
 import {
     REQUIRED_THREE_PAGE_PDF_PAGES,
@@ -2444,7 +2445,7 @@ export default function JobModal({
                                 education: withAdditionalInfoItems(optimizedData.education),
                                 publications: optimizedData.publications || [],
                                 therapeuticAreas: optimizedData.therapeuticAreas || "",
-                                customSections: optimizedData.customSections || [],
+                                customSections: withBulletedCustomSections(optimizedData.customSections),
                                 checkboxStates: {
                                     showSummary: resumeData.checkboxStates?.showSummary !== false,
                                     showProjects: resumeData.checkboxStates?.showProjects || false,
@@ -2519,7 +2520,7 @@ export default function JobModal({
                                 skills: optimizedData.skills || [],
                                 education: withAdditionalInfoItems(optimizedData.education),
                                 publications: optimizedData.publications || [],
-                                customSections: optimizedData.customSections || [],
+                                customSections: withBulletedCustomSections(optimizedData.customSections),
                                 checkboxStates: {
                                     showSummary: resumeData.checkboxStates?.showSummary !== false,
                                     showProjects: resumeData.checkboxStates?.showProjects || false,

@@ -3,6 +3,7 @@ import { toastUtils } from "../../../utils/toast";
 import * as pdfjsLib from 'pdfjs-dist';
 import { savePdf } from "../../../utils/savePdf.ts";
 import { withAdditionalInfoItems } from "../utils/educationPayload";
+import { withBulletedCustomSections } from "../utils/customSectionBullets";
 import {
     REQUIRED_MEDICAL_PDF_PAGES,
     countPdfPages,
@@ -333,22 +334,42 @@ export const ResumePreviewMedical: React.FC<ResumePreviewProps> = ({
                     >
                         {(cs.title || "Custom Section").toUpperCase()}
                     </div>
-                    {csContent.split("\n").map((line, i) =>
-                        line.trim() ? (
+                    {/* Each non-empty line is a bullet, laid out exactly like the
+                        experience responsibilities. A bullet the operator typed
+                        themselves ("• ", "- ") is stripped so it is not doubled. */}
+                    {csContent.split("\n").map((rawLine, i) => {
+                        const line = rawLine.replace(/^\s*[•\-–]\s+/, "");
+                        return line.trim() ? (
                             <div
                                 key={i}
                                 style={{
-                                    textAlign: "justify",
-                                    fontSize: "9pt",
-                                    lineHeight: "1.3",
-                                    letterSpacing: "-0.025em",
+                                    display: "flex",
+                                    alignItems: "flex-start",
                                     marginBottom: "3px",
                                 }}
                             >
-                                {renderMarkedText(line)}
+                                <span
+                                    style={{
+                                        fontSize: "9pt",
+                                        marginRight: "4px",
+                                        minWidth: "8px",
+                                    }}
+                                >
+                                    •
+                                </span>
+                                <div
+                                    style={{
+                                        textAlign: "justify",
+                                        fontSize: "9pt",
+                                        lineHeight: "1.3",
+                                        letterSpacing: "-0.025em",
+                                    }}
+                                >
+                                    {renderMarkedText(line)}
+                                </div>
                             </div>
-                        ) : null
-                    )}
+                        ) : null;
+                    })}
                 </div>
             );
         }
@@ -1205,7 +1226,7 @@ export const ResumePreviewMedical: React.FC<ResumePreviewProps> = ({
                 publications: data.publications || [],
                 certifications: data.certifications || [],
                 therapeuticAreas: data.therapeuticAreas || "",
-                customSections: data.customSections || [],
+                customSections: withBulletedCustomSections(data.customSections),
                 checkboxStates: {
                     showSummary: showSummary,
                     showProjects: showProjects,
@@ -1313,7 +1334,7 @@ Tip: For medical resumes, make sure the PDF is exactly ${requiredPages} pages be
                 publications: data.publications || [],
                 certifications: data.certifications || [],
                 therapeuticAreas: data.therapeuticAreas || "",
-                customSections: data.customSections || [],
+                customSections: withBulletedCustomSections(data.customSections),
                 checkboxStates: {
                     showSummary: showSummary,
                     showProjects: showProjects,
@@ -1608,7 +1629,7 @@ Tip: For medical resumes, make sure the PDF is exactly ${requiredPages} pages be
                 publications: data.publications || [],
                 certifications: data.certifications || [],
                 therapeuticAreas: data.therapeuticAreas || "",
-                customSections: data.customSections || [],
+                customSections: withBulletedCustomSections(data.customSections),
                 checkboxStates: {
                     showSummary: showSummary,
                     showProjects: showProjects,
