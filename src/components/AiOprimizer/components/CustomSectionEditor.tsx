@@ -38,10 +38,10 @@ export const CustomSectionEditor: React.FC<CustomSectionEditorProps> = ({
                     onChange={(e) => onChange({ ...section, content: e.target.value })}
                     rows={4}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-                    placeholder="Plain text shown exactly as typed. Each line becomes its own line in the resume."
+                    placeholder="Type one point per line. Each line is shown as a bullet in the resume."
                 />
                 <p className="text-xs text-gray-500 mt-1">
-                    Shown exactly as typed. This section is never changed by AI
+                    Each line becomes a bullet. This section is never changed by AI
                     optimization.
                 </p>
             </div>
