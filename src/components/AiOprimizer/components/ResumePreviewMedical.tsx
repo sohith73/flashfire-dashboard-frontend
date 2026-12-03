@@ -4,6 +4,7 @@ import * as pdfjsLib from 'pdfjs-dist';
 import { savePdf } from "../../../utils/savePdf.ts";
 import { withAdditionalInfoItems } from "../utils/educationPayload";
 import { withBulletedCustomSections } from "../utils/customSectionBullets";
+import { leadershipSubtitleRows, withExpandedLeadershipSubtitles } from "../utils/leadershipSubtitles";
 import {
     REQUIRED_MEDICAL_PDF_PAGES,
     countPdfPages,
@@ -52,6 +53,10 @@ interface ResumeData {
         id: string;
         title: string;
         organization: string;
+        subtitle?: string;
+        extraSubtitles?: string[];
+        location?: string;
+        duration?: string;
     }>;
     skills: Array<{
         id: string;
@@ -93,6 +98,8 @@ interface ResumeData {
 interface ResumePreviewProps {
     data: ResumeData;
     showLeadership?: boolean;
+    /** Skills section on/off. Defaults to on so existing resumes are unchanged. */
+    showSkills?: boolean;
     showProjects?: boolean;
     showSummary?: boolean;
     showPublications?: boolean;
@@ -110,6 +117,7 @@ interface ResumePreviewProps {
 export const ResumePreviewMedical: React.FC<ResumePreviewProps> = ({
     data,
     showLeadership = true,
+    showSkills = true,
     showProjects = false,
     showPublications = false,
     showCertifications: showCertificationsProp,
@@ -661,15 +669,13 @@ export const ResumePreviewMedical: React.FC<ResumePreviewProps> = ({
                                location/dates column is pushed to the right edge.
                                Dropped entirely when both are blank, so an entry
                                without dates looks exactly as it did before. */
+                            <div key={item.id} style={{ fontSize: "9pt", marginBottom: "3px" }}>
                             <div
-                                key={item.id}
                                 style={{
                                     display: "flex",
                                     justifyContent: "space-between",
                                     alignItems: "flex-start",
                                     gap: "1.5em",
-                                    fontSize: "9pt",
-                                    marginBottom: "3px",
                                 }}
                             >
                                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -682,10 +688,6 @@ export const ResumePreviewMedical: React.FC<ResumePreviewProps> = ({
                                             </>
                                         )}
                                     </div>
-                                    {/* Second line, opposite the dates. */}
-                                    {item.subtitle?.trim() && (
-                                        <div>{renderMarkedText(item.subtitle)}</div>
-                                    )}
                                 </div>
                                 {(item.location?.trim() || item.duration?.trim()) && (
                                     <div
@@ -703,11 +705,35 @@ export const ResumePreviewMedical: React.FC<ResumePreviewProps> = ({
                                     </div>
                                 )}
                             </div>
+                            {/* Subtitles: below the title/date row at full page width,
+                                bulleted when there are two or more. */}
+                            {leadershipSubtitleRows(item).map((row, rowIndex) =>
+                                row.bullet ? (
+                                    <div
+                                        key={`sub-${rowIndex}`}
+                                        style={{ display: "flex", alignItems: "flex-start", marginTop: "3px" }}
+                                    >
+                                        <span style={{ fontSize: "9pt", marginRight: "4px", minWidth: "8px" }}>•</span>
+                                        <div style={{ textAlign: "justify", fontSize: "9pt", lineHeight: "1.3" }}>
+                                            {renderMarkedText(row.text)}
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div
+                                        key={`sub-${rowIndex}`}
+                                        style={{ textAlign: "justify", fontSize: "9pt", lineHeight: "1.3" }}
+                                    >
+                                        {renderMarkedText(row.text)}
+                                    </div>
+                                )
+                            )}
+                            </div>
                         ))}
                     </div>
                 );
 
             case "skills":
+                if (!showSkills) return null;
                 return (
                     <div style={{ marginBottom: "12px" }}>
                         <div
@@ -1220,8 +1246,8 @@ export const ResumePreviewMedical: React.FC<ResumePreviewProps> = ({
                 summary: data.summary || "",
                 workExperience: data.workExperience || [],
                 projects: data.projects || [],
-                leadership: data.leadership || [],
-                skills: data.skills || [],
+                leadership: withExpandedLeadershipSubtitles(data.leadership),
+                skills: showSkills ? data.skills || [] : [],
                 education: withAdditionalInfoItems(data.education),
                 publications: data.publications || [],
                 certifications: data.certifications || [],
@@ -1328,8 +1354,8 @@ Tip: For medical resumes, make sure the PDF is exactly ${requiredPages} pages be
                 summary: data.summary || "",
                 workExperience: data.workExperience || [],
                 projects: data.projects || [],
-                leadership: data.leadership || [],
-                skills: data.skills || [],
+                leadership: withExpandedLeadershipSubtitles(data.leadership),
+                skills: showSkills ? data.skills || [] : [],
                 education: withAdditionalInfoItems(data.education),
                 publications: data.publications || [],
                 certifications: data.certifications || [],
@@ -1623,8 +1649,8 @@ Tip: For medical resumes, make sure the PDF is exactly ${requiredPages} pages be
                 summary: data.summary || "",
                 workExperience: data.workExperience || [],
                 projects: data.projects || [],
-                leadership: data.leadership || [],
-                skills: data.skills || [],
+                leadership: withExpandedLeadershipSubtitles(data.leadership),
+                skills: showSkills ? data.skills || [] : [],
                 education: withAdditionalInfoItems(data.education),
                 publications: data.publications || [],
                 certifications: data.certifications || [],

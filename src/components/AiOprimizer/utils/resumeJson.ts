@@ -17,6 +17,8 @@ export type CheckboxStates = {
     showLeadership: boolean;
     showPublications: boolean;
     showCertifications: boolean;
+    /** Optional so JSON copied before this existed still validates; absent means on. */
+    showSkills?: boolean;
     showTherapeuticAreas: boolean;
 };
 
@@ -55,6 +57,7 @@ const CHECKBOX_KEYS: (keyof CheckboxStates)[] = [
     "showLeadership",
     "showPublications",
     "showCertifications",
+    "showSkills",
     "showTherapeuticAreas",
 ];
 

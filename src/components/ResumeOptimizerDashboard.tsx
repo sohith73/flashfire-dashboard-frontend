@@ -108,6 +108,8 @@ export default function ResumeOptimizerDashboard() {
         setBaseResume,
         showLeadership,
         setShowLeadership,
+        showSkills,
+        setShowSkills,
         showProjects,
         setShowProjects,
         showSummary,
@@ -449,6 +451,7 @@ export default function ResumeOptimizerDashboard() {
                     showSummary,
                     showProjects,
                     showLeadership,
+                    showSkills,
                     showPublications: showPublications,
                     showTherapeuticAreas: showTherapeuticAreas,
                 },
@@ -628,6 +631,7 @@ export default function ResumeOptimizerDashboard() {
                         showSummary: showSummary,
                         showProjects: showProjects,
                         showLeadership: showLeadership,
+                        showSkills: showSkills,
                         showPublications: showPublications,
                         showTherapeuticAreas: showTherapeuticAreas,
                         version: versionV,
@@ -676,6 +680,8 @@ export default function ResumeOptimizerDashboard() {
                 summary: showSummary ? resumeData.summary : "",
                 projects: showProjects ? resumeData.projects : [],
                 leadership: showLeadership ? resumeData.leadership : [],
+                // Skills off: not sent to the AI, so it cannot change them.
+                skills: showSkills ? resumeData.skills : [],
                 publications: (resumeData as any).publications ? (resumeData as any).publications : [],
             } as typeof resumeData;
             // Therapeutic areas and custom sections must never reach the AI —
@@ -725,7 +731,9 @@ export default function ResumeOptimizerDashboard() {
                     workExperience:
                         optimizedDataResult.workExperience ||
                         resumeData.workExperience,
-                    skills: processSkills(optimizedDataResult.skills || resumeData.skills),
+                    skills: showSkills
+                        ? processSkills(optimizedDataResult.skills || resumeData.skills)
+                        : resumeData.skills,
                     education: optimizedDataResult.education || resumeData.education,
                     projects: showProjects
                         ? optimizedDataResult.projects || resumeData.projects
@@ -806,6 +814,7 @@ export default function ResumeOptimizerDashboard() {
     ) => {
         if (resumeData.checkboxStates) {
             setShowSummary(resumeData.checkboxStates.showSummary ?? true);
+            setShowSkills(resumeData.checkboxStates.showSkills ?? true);
             setShowProjects(resumeData.checkboxStates.showProjects ?? false);
             setShowLeadership(
                 resumeData.checkboxStates.showLeadership ?? false
@@ -1141,14 +1150,15 @@ export default function ResumeOptimizerDashboard() {
                                                 {
                                                     id: "skills",
                                                     title: "Skills",
-                                                    component: (
+                                                    component: showSkills ? (
                                                         <Skills
                                                             data={resumeData.skills}
                                                             onChange={updateSkills}
                                                         />
-                                                    ),
-                                                    isEnabled: true,
-                                                    showToggle: false,
+                                                    ) : <div className="text-gray-500 italic">Skills section is disabled</div>,
+                                                    isEnabled: showSkills,
+                                                    onToggle: (enabled: boolean) => setShowSkills(enabled),
+                                                    showToggle: true,
                                                 },
                                                 {
                                                     id: "education",
@@ -1295,6 +1305,7 @@ export default function ResumeOptimizerDashboard() {
                                             <ResumePreview
                                                 data={resumeData}
                                                 showLeadership={showLeadership}
+                                                showSkills={showSkills}
                                                 showProjects={showProjects}
                                                 showSummary={showSummary}
                                                 showChanges={false}
@@ -1309,6 +1320,7 @@ export default function ResumeOptimizerDashboard() {
                                             <ResumePreview
                                                 data={resumeData}
                                                 showLeadership={showLeadership}
+                                                showSkills={showSkills}
                                                 showProjects={showProjects}
                                                 showSummary={showSummary}
                                                 showChanges={false}
@@ -1323,6 +1335,7 @@ export default function ResumeOptimizerDashboard() {
                                             <ResumePreviewMedical requiredPages={versionV === 3 ? 3 : 2}
                                                 data={resumeData}
                                                 showLeadership={showLeadership}
+                                                showSkills={showSkills}
                                                 showProjects={showProjects}
                                                 showSummary={showSummary}
                                                 showPublications={showPublications}
@@ -1421,14 +1434,15 @@ export default function ResumeOptimizerDashboard() {
                                                                 {
                                                                     id: "skills",
                                                                     title: "Skills",
-                                                                    component: (
+                                                                    component: showSkills ? (
                                                                         <Skills
                                                                             data={optimizedData.skills}
                                                                             onChange={updateOptimizedSkills}
                                                                         />
-                                                                    ),
-                                                                    isEnabled: true,
-                                                                    showToggle: false,
+                                                                    ) : <div className="text-gray-500 italic">Skills section is disabled</div>,
+                                                                    isEnabled: showSkills,
+                                                                    onToggle: (enabled: boolean) => setShowSkills(enabled),
+                                                                    showToggle: true,
                                                                 },
                                                                 {
                                                                     id: "education",
@@ -1492,6 +1506,7 @@ export default function ResumeOptimizerDashboard() {
                                                             <ResumePreview
                                                                 data={optimizedData}
                                                                 showLeadership={showLeadership}
+                                                                showSkills={showSkills}
                                                                 showProjects={showProjects}
                                                                 showSummary={showSummary}
                                                                 showPublications={showPublications}
@@ -1507,6 +1522,7 @@ export default function ResumeOptimizerDashboard() {
                                                             <ResumePreview
                                                                 data={optimizedData}
                                                                 showLeadership={showLeadership}
+                                                                showSkills={showSkills}
                                                                 showProjects={showProjects}
                                                                 showSummary={showSummary}
                                                                 showChanges={false}
@@ -1521,6 +1537,7 @@ export default function ResumeOptimizerDashboard() {
                                                             <ResumePreviewMedical requiredPages={versionV === 3 ? 3 : 2}
                                                                 data={optimizedData}
                                                                 showLeadership={showLeadership}
+                                                                showSkills={showSkills}
                                                                 showProjects={showProjects}
                                                                 showSummary={showSummary}
                                                                 showPublications={showPublications}

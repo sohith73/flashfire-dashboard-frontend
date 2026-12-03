@@ -46,6 +46,7 @@ import { sectionTitlesOf } from "../utils/sectionTitles.ts";
 
 import { withAdditionalInfoItems } from "./AiOprimizer/utils/educationPayload";
 import { withBulletedCustomSections } from "./AiOprimizer/utils/customSectionBullets";
+import { withExpandedLeadershipSubtitles } from "./AiOprimizer/utils/leadershipSubtitles";
 import * as pdfjsLib from "pdfjs-dist";
 import {
     REQUIRED_THREE_PAGE_PDF_PAGES,
@@ -1821,6 +1822,7 @@ export default function JobModal({
                                                 <ResumePreviewMedical requiredPages={resumeVersion === 3 ? 3 : 2}
                                                     data={resumeData.resumeData}
                                                     showLeadership={resumeData.showLeadership}
+ showSkills={resumeData.showSkills !== false}
                                                     showProjects={resumeData.showProjects}
                                                     showSummary={resumeData.showSummary}
                                                     showPublications={resumeData.showPublications}
@@ -1837,6 +1839,7 @@ export default function JobModal({
                                             <ResumePreview
                                                 data={resumeData.resumeData}
                                                 showLeadership={resumeData.showLeadership}
+ showSkills={resumeData.showSkills !== false}
                                                 showProjects={resumeData.showProjects}
                                                 showSummary={resumeData.showSummary}
                                                 showPublications={resumeData.showPublications}
@@ -2262,6 +2265,8 @@ export default function JobModal({
                 summary: resumeData.checkboxStates?.showSummary !== false ? resumeData.summary : "",
                 projects: resumeData.checkboxStates?.showProjects ? resumeData.projects : [],
                 leadership: resumeData.checkboxStates?.showLeadership ? resumeData.leadership : [],
+                // Skills off: not sent to the AI, so it cannot change them.
+                skills: resumeData.checkboxStates?.showSkills !== false ? resumeData.skills : [],
                 publications: resumeData.publications || [],
             };
 
@@ -2306,6 +2311,12 @@ export default function JobModal({
 
             if (!optimizedData || (!optimizedData.summary && !optimizedData.workExperience)) {
                 throw new Error("Optimization failed. Data returned was empty.");
+            }
+
+            // Skills section switched off: it was not sent to the AI, so keep the
+            // client's original skills in the saved copy instead of whatever came back.
+            if (resumeData.checkboxStates?.showSkills === false) {
+                optimizedData.skills = resumeData.skills || [];
             }
 
             // Guard: restore any work experience entries Gemini silently dropped.
@@ -2355,6 +2366,7 @@ export default function JobModal({
                         showSummary: resumeData.checkboxStates?.showSummary !== false,
                         showProjects: resumeData.checkboxStates?.showProjects || false,
                         showLeadership: resumeData.checkboxStates?.showLeadership || false,
+                        showSkills: resumeData.checkboxStates?.showSkills !== false,
                         showPublications: resumeData.checkboxStates?.showPublications || false,
                         showTherapeuticAreas: resumeData.checkboxStates?.showTherapeuticAreas || false,
                         version: resumeData.V || 0,
@@ -2385,6 +2397,7 @@ export default function JobModal({
                 showSummary: resumeData.checkboxStates?.showSummary !== false,
                 showProjects: resumeData.checkboxStates?.showProjects || false,
                 showLeadership: resumeData.checkboxStates?.showLeadership || false,
+                showSkills: resumeData.checkboxStates?.showSkills !== false,
                 showPublications: resumeData.checkboxStates?.showPublications || false,
                 showTherapeuticAreas: resumeData.checkboxStates?.showTherapeuticAreas || false,
                 version: resumeData.V || 0,
@@ -2414,6 +2427,7 @@ export default function JobModal({
                     showSummary: resumeData.checkboxStates?.showSummary !== false,
                     showProjects: resumeData.checkboxStates?.showProjects || false,
                     showLeadership: resumeData.checkboxStates?.showLeadership || false,
+                    showSkills: resumeData.checkboxStates?.showSkills !== false,
                     showPublications: resumeData.checkboxStates?.showPublications || false,
                     showTherapeuticAreas: resumeData.checkboxStates?.showTherapeuticAreas || false,
                     version: resumeData.V || 0,
@@ -2440,8 +2454,8 @@ export default function JobModal({
                                 summary: optimizedData.summary || "",
                                 workExperience: optimizedData.workExperience || [],
                                 projects: optimizedData.projects || [],
-                                leadership: optimizedData.leadership || [],
-                                skills: optimizedData.skills || [],
+                                leadership: withExpandedLeadershipSubtitles(optimizedData.leadership),
+                                skills: resumeData.checkboxStates?.showSkills === false ? [] : optimizedData.skills || [],
                                 education: withAdditionalInfoItems(optimizedData.education),
                                 publications: optimizedData.publications || [],
                                 therapeuticAreas: optimizedData.therapeuticAreas || "",
@@ -2450,6 +2464,7 @@ export default function JobModal({
                                     showSummary: resumeData.checkboxStates?.showSummary !== false,
                                     showProjects: resumeData.checkboxStates?.showProjects || false,
                                     showLeadership: resumeData.checkboxStates?.showLeadership || false,
+                                    showSkills: resumeData.checkboxStates?.showSkills !== false,
                                     showPublications: resumeData.checkboxStates?.showPublications || false,
                                     showTherapeuticAreas: resumeData.checkboxStates?.showTherapeuticAreas || false,
                                 },
@@ -2516,8 +2531,8 @@ export default function JobModal({
                                 summary: optimizedData.summary || "",
                                 workExperience: optimizedData.workExperience || [],
                                 projects: optimizedData.projects || [],
-                                leadership: optimizedData.leadership || [],
-                                skills: optimizedData.skills || [],
+                                leadership: withExpandedLeadershipSubtitles(optimizedData.leadership),
+                                skills: resumeData.checkboxStates?.showSkills === false ? [] : optimizedData.skills || [],
                                 education: withAdditionalInfoItems(optimizedData.education),
                                 publications: optimizedData.publications || [],
                                 customSections: withBulletedCustomSections(optimizedData.customSections),
@@ -2525,6 +2540,7 @@ export default function JobModal({
                                     showSummary: resumeData.checkboxStates?.showSummary !== false,
                                     showProjects: resumeData.checkboxStates?.showProjects || false,
                                     showLeadership: resumeData.checkboxStates?.showLeadership || false,
+                                    showSkills: resumeData.checkboxStates?.showSkills !== false,
                                     showPublications: resumeData.checkboxStates?.showPublications || false,
                                 },
                                 sectionTitles: sectionTitlesOf(optimizedData, resumeData),
@@ -3041,6 +3057,7 @@ export default function JobModal({
                                     <ResumePreviewMedical requiredPages={optimizedResumeMetadata.version === 3 ? 3 : 2}
                                         data={optimizedResumeData}
                                         showLeadership={optimizedResumeMetadata.showLeadership}
+ showSkills={optimizedResumeMetadata.showSkills !== false}
                                         showProjects={optimizedResumeMetadata.showProjects}
                                         showSummary={optimizedResumeMetadata.showSummary}
                                         showPublications={optimizedResumeMetadata.showPublications}
@@ -3055,6 +3072,7 @@ export default function JobModal({
                                     <ResumePreview
                                         data={optimizedResumeData}
                                         showLeadership={optimizedResumeMetadata.showLeadership}
+ showSkills={optimizedResumeMetadata.showSkills !== false}
                                         showProjects={optimizedResumeMetadata.showProjects}
                                         showSummary={optimizedResumeMetadata.showSummary}
                                         showPublications={optimizedResumeMetadata.showPublications}

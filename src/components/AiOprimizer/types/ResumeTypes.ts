@@ -31,6 +31,9 @@ export interface LeadershipItem {
      *  a two-line date column. Free text, so it can hold a role, a chapter, a
      *  team, or anything else worth saying. Renders only when non-empty. */
     subtitle?: string;
+    /** More subtitle lines under the same role. Together with `subtitle` they show
+     *  as bullets, full width. See utils/leadershipSubtitles.ts. */
+    extraSubtitles?: string[];
     /** Right-hand column, mirroring work experience. Both optional so resumes
      *  saved before these fields existed still typecheck, and both render only
      *  when non-empty — a leadership entry with no dates shows nothing on the

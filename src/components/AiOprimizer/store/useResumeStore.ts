@@ -19,6 +19,9 @@ interface ResumeStore {
      changedFields: Set<string>;
      showPublications: boolean;
      showCertifications: boolean;
+     // Skills section on/off. Defaults to ON so every existing resume is unchanged;
+     // OFF hides it from the resume and keeps it out of AI optimization.
+     showSkills: boolean;
      // Medical resume "Therapeutic Areas" section. Optional include toggle;
      // the section content is never AI-optimized regardless of this flag.
      showTherapeuticAreas: boolean;
@@ -47,6 +50,7 @@ interface ResumeStore {
      setShowSummary: (value: boolean) => void;
      setShowPublications: (value: boolean) => void;
      setShowCertifications: (value: boolean) => void;
+     setShowSkills: (value: boolean) => void;
      setShowTherapeuticAreas: (value: boolean) => void;
      setIsSaved: (value: boolean) => void;
      setJobDescription: (value: string) => void;
@@ -97,6 +101,7 @@ export const useResumeStore = create<ResumeStore>()(
                     changedFields: new Set(),
                     showPublications: false,
                     showCertifications: false,
+                    showSkills: true,
                     showTherapeuticAreas: false,
 
                     // Section ordering for drag and drop
@@ -119,6 +124,7 @@ export const useResumeStore = create<ResumeStore>()(
 
                     setShowPublications: (value) => set({ showPublications: value }),
                     setShowCertifications: (value) => set({ showCertifications: value }),
+                    setShowSkills: (value) => set({ showSkills: value }),
                     setShowTherapeuticAreas: (value) => set({ showTherapeuticAreas: value }),
                     setResumeData: (data) => set({ resumeData: data }),
                     setBaseResume: (data) => set({ baseResume: data }),
@@ -174,6 +180,7 @@ export const useResumeStore = create<ResumeStore>()(
                               isSaved: false,
                               showPublications: false,
                               showCertifications: false,
+                              showSkills: true,
                               showTherapeuticAreas: false,
                               jobDescription: "",
                               isOptimizing: false,
@@ -252,6 +259,7 @@ export const useResumeStore = create<ResumeStore>()(
                                                   changedFields: [],
                                                   showPublications: false,
                                                   showCertifications: false,
+                                                  showSkills: true,
                                                   lastSelectedResume: data,
                                                   lastSelectedResumeId: resumeId
                                              },
@@ -371,6 +379,7 @@ export const useResumeStore = create<ResumeStore>()(
                          changedFields: Array.from(state.changedFields),
                          showPublications: state.showPublications,
                          showCertifications: state.showCertifications,
+                         showSkills: state.showSkills,
                          showTherapeuticAreas: state.showTherapeuticAreas,
                          sectionOrder: state.sectionOrder,
                          // sectionTitles intentionally NOT persisted. It's a
@@ -419,6 +428,9 @@ export const useResumeStore = create<ResumeStore>()(
                          }
                          if (typeof state.showCertifications !== 'boolean') {
                               state.showCertifications = false;
+                         }
+                         if (typeof state.showSkills !== 'boolean') {
+                              state.showSkills = true;
                          }
                          if (typeof state.showLeadership !== 'boolean') {
                               state.showLeadership = false;

@@ -712,6 +712,7 @@ type Entry = {
   showSummary?: boolean;
   showProjects?: boolean;
   showLeadership?: boolean;
+  showSkills?: boolean;
   showPublications?: boolean;
   sectionOrder?: string[];
 };
@@ -1082,6 +1083,7 @@ export default function DocumentUpload({ documentCategory = null, onDocumentCate
               showSummary: resume.showSummary,
               showProjects: resume.showProjects,
               showLeadership: resume.showLeadership,
+              showSkills: resume.showSkills,
               showPublications: resume.showPublications,
               sectionOrder: resume.sectionOrder
             };
@@ -2111,6 +2113,7 @@ const DocsTable = ({
                     <ResumePreviewMedical requiredPages={resumeData.version === 3 ? 3 : 2}
                       data={resumeData.resumeData}
                       showLeadership={resumeData.showLeadership}
+                      showSkills={resumeData.showSkills !== false}
                       showProjects={resumeData.showProjects}
                       showSummary={resumeData.showSummary}
                       showPublications={resumeData.showPublications}
@@ -2121,6 +2124,7 @@ const DocsTable = ({
                     <ResumePreview
                       data={resumeData.resumeData}
                       showLeadership={resumeData.showLeadership}
+                      showSkills={resumeData.showSkills !== false}
                       showProjects={resumeData.showProjects}
                       showSummary={resumeData.showSummary}
                       showPublications={resumeData.showPublications}
@@ -2345,6 +2349,7 @@ const DocsTable = ({
                           <ResumePreview
                             data={resumeData.resumeData}
                             showLeadership={resumeData.showLeadership}
+                            showSkills={resumeData.showSkills !== false}
                             showProjects={resumeData.showProjects}
                             showSummary={resumeData.showSummary}
                             showPublications={resumeData.showPublications}
@@ -2358,6 +2363,7 @@ const DocsTable = ({
                           <ResumePreview
                             data={resumeData.resumeData}
                             showLeadership={resumeData.showLeadership}
+                            showSkills={resumeData.showSkills !== false}
                             showProjects={resumeData.showProjects}
                             showSummary={resumeData.showSummary}
                             showChanges={false}
@@ -2370,6 +2376,7 @@ const DocsTable = ({
                           <ResumePreviewMedical requiredPages={resumeData.version === 3 ? 3 : 2}
                             data={resumeData.resumeData}
                             showLeadership={resumeData.showLeadership}
+                            showSkills={resumeData.showSkills !== false}
                             showProjects={resumeData.showProjects}
                             showSummary={resumeData.showSummary}
                             showPublications={resumeData.showPublications}
@@ -2421,6 +2428,7 @@ const DocsTable = ({
                               showSummary: it.showSummary,
                               showProjects: it.showProjects,
                               showLeadership: it.showLeadership,
+                              showSkills: it.showSkills,
                               showPublications: it.showPublications,
                               sectionOrder: it.sectionOrder
                             });

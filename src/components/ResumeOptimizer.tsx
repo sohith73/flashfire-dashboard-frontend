@@ -25,6 +25,7 @@ type Entry = {
   showSummary?: boolean;
   showProjects?: boolean;
   showLeadership?: boolean;
+  showSkills?: boolean;
   showPublications?: boolean;
   showTherapeuticAreas?: boolean;
 };
@@ -295,6 +296,7 @@ const fetchAllOptimizedResumes = async () => {
             showSummary: resume.showSummary,
             showProjects: resume.showProjects,
             showLeadership: resume.showLeadership,
+            showSkills: resume.showSkills,
             showPublications: resume.showPublications,
             showTherapeuticAreas: resume.showTherapeuticAreas
           };
@@ -1180,6 +1182,7 @@ const handleDelete = async (item: Entry, category: "base" | "optimized" | "cover
                                             <ResumePreview
                                                 data={resumeData.resumeData}
                                                 showLeadership={resumeData.showLeadership}
+                                                showSkills={resumeData.showSkills !== false}
                                                 showProjects={resumeData.showProjects}
                                                 showSummary={resumeData.showSummary}
                                                 showPublications={resumeData.showPublications}
@@ -1193,6 +1196,7 @@ const handleDelete = async (item: Entry, category: "base" | "optimized" | "cover
                                             <ResumePreview
                                                 data={resumeData.resumeData}
                                                 showLeadership={resumeData.showLeadership}
+                                                showSkills={resumeData.showSkills !== false}
                                                 showProjects={resumeData.showProjects}
                                                 showSummary={resumeData.showSummary}
                                                 showChanges={false}
@@ -1205,6 +1209,7 @@ const handleDelete = async (item: Entry, category: "base" | "optimized" | "cover
                                             <ResumePreviewMedical requiredPages={resumeData.version === 3 ? 3 : 2}
                                                 data={resumeData.resumeData}
                                                 showLeadership={resumeData.showLeadership}
+                                                showSkills={resumeData.showSkills !== false}
                                                 showProjects={resumeData.showProjects}
                                                 showSummary={resumeData.showSummary}
                                                 showPublications={resumeData.showPublications}
@@ -1253,6 +1258,7 @@ const handleDelete = async (item: Entry, category: "base" | "optimized" | "cover
                                                     showSummary: it.showSummary,
                                                     showProjects: it.showProjects,
                                                     showLeadership: it.showLeadership,
+                                                    showSkills: it.showSkills,
                                                     showPublications: it.showPublications,
                                                     showTherapeuticAreas: it.showTherapeuticAreas
                                                 });
