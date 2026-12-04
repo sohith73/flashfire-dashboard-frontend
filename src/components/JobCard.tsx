@@ -1,9 +1,10 @@
-import React, {useState, useEffect, useRef} from 'react';
+import React, {useState, useEffect, useRef, useContext} from 'react';
 import { Clock, Sparkles, ShieldCheck, ShieldAlert, ShieldQuestion, HelpCircle, X } from 'lucide-react';
 import { Job } from '../types';
 import { getTimeAgo } from '../utils/getTimeAgo';
 import { useDownloadHighlightStore } from '../state_management/DownloadHighlightStore.ts';
 import { useOperationsStore } from '../state_management/Operations.ts';
+import { UserContext } from '../state_management/UserContext.tsx';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
 interface JobCardProps {
@@ -27,7 +28,8 @@ const JobCard: React.FC<JobCardProps> = ({
   onShowRemovalReason,
 }) => {
   const { isHighlighting } = useDownloadHighlightStore();
-  const { role } = useOperationsStore();
+  const { role, name: operationsName } = useOperationsStore();
+  const token = useContext(UserContext)?.token ?? null;
   const longPressTimer = useRef<NodeJS.Timeout | null>(null);
   const isRemoved = job.currentStatus?.toLowerCase().startsWith('deleted') || 
                     job.currentStatus?.toLowerCase().startsWith('removed');
@@ -35,9 +37,21 @@ const JobCard: React.FC<JobCardProps> = ({
   const handleClick = () => {
     setShowJobModal(true);
     setSelectedJob(job);
+    if (!isOps || !job._id || !token) return;
+    const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+    // When the operator started on this card, for Work time in clients-tracking.
+    // The server keeps only the first open, so repeat clicks are harmless.
+    if (!job.opsTiming?.firstOpenedAt) {
+      fetch(`${API_BASE}/api/jobs/${job._id}/opened`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ operationsName }),
+      }).catch((err) => console.warn('Could not record card open:', err));
+    }
     // Mark optimized resume as seen (fire-and-forget)
-    if (hasUnseenResume && job._id) {
-      fetch(`${API_BASE}/api/jobs/${job._id}/mark-resume-seen`, { method: 'PATCH' }).catch(() => {});
+    if (hasUnseenResume) {
+      fetch(`${API_BASE}/api/jobs/${job._id}/mark-resume-seen`, { method: 'PATCH', headers })
+        .catch((err) => console.warn('Could not mark resume seen:', err));
       job.optimizedResumeSeen = true; // Update local object immediately
     }
   };
