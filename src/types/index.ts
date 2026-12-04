@@ -43,6 +43,7 @@ export interface Job {
   appliedDate?: string | null;
   optimizedResume?: { hasResume?: boolean; [key: string]: any };
   optimizedResumeSeen?: boolean;
+  opsTiming?: { firstOpenedAt?: string; openedBy?: string; downloadedAt?: string; downloadedBy?: string };
   downloaded?: boolean;
   autoOptimization?: {
     status?: 'pending' | 'processing' | 'completed' | 'failed' | 'skipped';

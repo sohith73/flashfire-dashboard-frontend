@@ -617,11 +617,15 @@ export default function JobModal({
                 return;
             }
 
-            await fetch(`${API_BASE}/downloaded`, {
+            const res = await fetch(`${API_BASE}/downloaded`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ id: idToUse }),
+                headers: {
+                    "Content-Type": "application/json",
+                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                },
+                body: JSON.stringify({ id: idToUse, operationsName: operationsUserName }),
             });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
             if (setUserJobs) {
                 setUserJobs((prev) =>
