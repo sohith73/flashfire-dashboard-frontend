@@ -5,6 +5,7 @@ import { savePdf } from "../../../utils/savePdf.ts";
 import { withAdditionalInfoItems } from "../utils/educationPayload";
 import { withBulletedCustomSections } from "../utils/customSectionBullets";
 import { leadershipSubtitleRows, withExpandedLeadershipSubtitles } from "../utils/leadershipSubtitles";
+import { leadershipTitleWeight } from "../utils/leadershipTitle";
 import {
     REQUIRED_MEDICAL_PDF_PAGES,
     countPdfPages,
@@ -680,7 +681,9 @@ export const ResumePreviewMedical: React.FC<ResumePreviewProps> = ({
                             >
                                 <div style={{ flex: 1, minWidth: 0 }}>
                                     <div>
-                                        {renderMarkedText(item.title)}
+                                        <span style={{ fontWeight: leadershipTitleWeight(item.title) }}>
+                                            {renderMarkedText(item.title)}
+                                        </span>
                                         {item.organization && (
                                             <>
                                                 {", "}

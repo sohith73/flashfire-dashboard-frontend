@@ -6,6 +6,7 @@ import { useOperationsStore } from "../../../state_management/Operations.ts";
 import { withAdditionalInfoItems } from "../utils/educationPayload";
 import { withBulletedCustomSections } from "../utils/customSectionBullets";
 import { leadershipSubtitleRows, withExpandedLeadershipSubtitles } from "../utils/leadershipSubtitles";
+import { leadershipTitleWeight } from "../utils/leadershipTitle";
 // import { ResumeScalingModal } from "./ResumeScalingModal";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js`;
@@ -1730,7 +1731,7 @@ Tip: If the PDF shows extra pages, reduce the scale slightly and try again.`);
                                         <div
                                             style={{
                                                 fontSize: styles.fontSize,
-                                                fontWeight: "bold",
+                                                fontWeight: leadershipTitleWeight(item.title),
                                                 letterSpacing: "-0.025em",
                                                 lineHeight: styles.lineHeight,
                                             }}
