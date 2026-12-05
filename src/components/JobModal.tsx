@@ -602,6 +602,11 @@ export default function JobModal({
     } | null>(null);
 
 
+    // Records that the operator took this job's resume, for Work time in
+    // clients-tracking. Called from every way a resume leaves the modal: the
+    // preview's download buttons, the save-as dialog after optimizing, and the
+    // "Open/Download" links. Silent on purpose: operators never see whether it
+    // was recorded, and a failure only costs one timing sample.
     const handleDownloadClick = async () => {
         if (role !== 'operator' && role !== 'operations') {
             return; // Don't track downloads for non-operation users
@@ -638,9 +643,6 @@ export default function JobModal({
             console.error("Failed to track download:", error);
         }
     };
-
-    const showOpsDownloadIndicator =
-        (role === 'operator' || role === 'operations') && !jobDetails.downloaded;
 
     // NEW: Blocking state for optimization
     const [isOptimizing, setIsOptimizing] = useState(false);
@@ -1388,6 +1390,7 @@ export default function JobModal({
                           const resumeTitle = getOptimizedResumeTitle(jobDetails?.jobID, jobDetails?.companyName);
                           if (resumeUrl) {
                             window.open(resumeUrl, '_blank');
+                            void handleDownloadClick();
                             toastUtils.success(resumeTitle ? `Opening "${resumeTitle}" in new tab...` : "Opening resume in new tab...");
                           } else {
                             toastUtils.error("Resume URL not found");
@@ -1888,6 +1891,7 @@ export default function JobModal({
                                                         const resumeTitle = getOptimizedResumeTitle(jobDetails?.jobID, jobDetails?.companyName);
                                                         if (resumeUrl) {
                                                             window.open(resumeUrl, "_blank");
+                                                            void handleDownloadClick();
                                                             toastUtils.success(resumeTitle ? `Opening "${resumeTitle}" in new tab...` : "Opening resume in new tab...");
                                                         } else {
                                                             toastUtils.error("Resume URL not found");
@@ -2633,10 +2637,7 @@ export default function JobModal({
                                 </h1>
                                 <p className="truncate text-sm font-medium text-gray-500">
                                     {jobDetails.jobTitle}
-                                    <span style={{
-                                        color: (role === 'operator' || role === 'operations') && !jobDetails.downloaded ? '#9ca3af' : '#f97316',
-                                        fontWeight: (role === 'operator' || role === 'operations') && !jobDetails.downloaded ? 'bold' : 'normal'
-                                    }}> at </span>
+                                    <span style={{ color: '#f97316' }}> at </span>
                                     {jobDetails.companyName}
                                 </p>
                             </div>
@@ -2752,10 +2753,6 @@ export default function JobModal({
                                 }}
                                 disabled={isOptimizing}
                                 className={`rounded-full border border-gray-200 bg-white p-2 text-gray-500 shadow-sm transition-colors ${isOptimizing ? 'cursor-not-allowed opacity-50' : 'hover:bg-gray-100 hover:text-gray-700'}`}
-                                style={{
-                                    backgroundColor: showOpsDownloadIndicator ? 'rgba(0,0,0,0.06)' : undefined,
-                                    border: showOpsDownloadIndicator ? '1px solid rgba(0,0,0,0.1)' : undefined,
-                                }}
                             >
                                 <X className="h-5 w-5 sm:h-6 sm:w-6" />
                             </button>
@@ -2947,6 +2944,7 @@ export default function JobModal({
 
                                             try {
                                                 await savePdf(pendingDownloadBlob, downloadFilename.trim());
+                                                void handleDownloadClick();
                                                 // Only close modal if successful or native picker handled it
                                                 setShowDownloadFilenameModal(false);
                                                 setPendingDownloadBlob(null);
@@ -3260,6 +3258,7 @@ export default function JobModal({
                                         if (pendingDownloadBlob && downloadFilename.trim()) {
                                             try {
                                                 await savePdf(pendingDownloadBlob, downloadFilename.trim());
+                                                void handleDownloadClick();
                                                 setShowDownloadFilenameModal(false);
                                                 setPendingDownloadBlob(null);
                                                 setDownloadFilename("");
