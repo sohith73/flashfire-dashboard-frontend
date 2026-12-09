@@ -119,6 +119,9 @@ const OperationsManagement = () => {
   const [automationDailyLimit, setAutomationDailyLimit] = useState<string>('5');
   const [automationEnabled, setAutomationEnabled] = useState<boolean>(false);
   const [skipThreshold, setSkipThreshold] = useState<boolean>(false);
+  // Applications a client needs before recruiter emails start. The backend owns
+  // the number and sends it with the automation config.
+  const [applicationThreshold, setApplicationThreshold] = useState<number>(5);
   const [loadingAutomation, setLoadingAutomation] = useState(false);
   const [savingAutomation, setSavingAutomation] = useState(false);
   const [togglingAutomation, setTogglingAutomation] = useState(false);
@@ -290,6 +293,9 @@ const OperationsManagement = () => {
         }
         if (configRes.ok) {
           const data = await configRes.json();
+          if (Number.isFinite(Number(data.applicationThreshold)) && Number(data.applicationThreshold) > 0) {
+            setApplicationThreshold(Number(data.applicationThreshold));
+          }
           if (data.config) {
             setAutomationGroupId(data.config.groupId || '');
             setSelectedTemplateId(data.config.templateId || '');
@@ -710,17 +716,17 @@ const OperationsManagement = () => {
       const data = await res.json();
       if (!res.ok) {
         setSkipThreshold(!nextSkip);
-        toastUtils.error(data.error || "Failed to update 200-limit skip");
+        toastUtils.error(data.error || "Failed to update the application minimum");
         return;
       }
       toastUtils.success(
         nextSkip
-          ? "200-application limit skipped for this user - emails will send regardless"
-          : "200-application limit re-enabled for this user"
+          ? `${applicationThreshold}-application minimum skipped for this user. Emails will send regardless`
+          : `${applicationThreshold}-application minimum back on for this user`
       );
     } catch {
       setSkipThreshold(!nextSkip);
-      toastUtils.error("Failed to update 200-limit skip");
+      toastUtils.error("Failed to update the application minimum");
     } finally {
       setTogglingSkipThreshold(false);
     }
@@ -1873,12 +1879,12 @@ const OperationsManagement = () => {
                     </div>
                   </div>
 
-                  {/* Skip the 200-application limit for this user only */}
+                  {/* Skip the minimum-applications rule for this user only */}
                   <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-gray-900">Skip 200 limit</p>
+                      <p className="text-sm font-medium text-gray-900">Skip {applicationThreshold}-application minimum</p>
                       <p className="text-xs text-gray-500">
-                        Send recruiter emails for this user even with fewer than 200 applications.
+                        Send recruiter emails for this user even with fewer than {applicationThreshold} applications.
                       </p>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
@@ -1889,7 +1895,7 @@ const OperationsManagement = () => {
                             : "bg-gray-100 text-gray-600"
                         }`}
                       >
-                        {skipThreshold ? "Limit skipped" : "200 limit on"}
+                        {skipThreshold ? "Minimum skipped" : `${applicationThreshold} minimum on`}
                       </span>
                       <button
                         type="button"
@@ -1898,7 +1904,7 @@ const OperationsManagement = () => {
                         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-60 ${
                           skipThreshold ? "bg-indigo-500" : "bg-gray-300"
                         }`}
-                        aria-label={skipThreshold ? "Re-enable 200 limit" : "Skip 200 limit"}
+                        aria-label={skipThreshold ? `Turn the ${applicationThreshold}-application minimum back on` : `Skip the ${applicationThreshold}-application minimum`}
                       >
                         <span
                           className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
@@ -1916,7 +1922,7 @@ const OperationsManagement = () => {
                   )}
                   {skipThreshold && (
                     <p className="text-xs text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-md px-3 py-2">
-                      200-application limit is skipped for this user. Recruiter emails will send at 11 PM IST regardless of application count (Executive plan and an enabled config still required).
+                      The {applicationThreshold}-application minimum is skipped for this user. Recruiter emails will send at 11 PM IST regardless of application count (Executive plan and an enabled config still required).
                     </p>
                   )}
 
